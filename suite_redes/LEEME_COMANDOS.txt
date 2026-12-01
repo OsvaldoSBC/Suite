@@ -1,0 +1,63 @@
+=======================================================================
+  SUITE DE REDES - COMO EJECUTAR EN OTRA PC CON WINDOWS (SIN .EXE)
+=======================================================================
+
+1. QUE COPIAR PARA QUE NO HAYA NINGUN .EXE EN TU CARPETA / ZIP
+-----------------------------------------------------------------------
+Copia o comprime UNICAMENTE estos elementos de la carpeta suite_redes:
+  - core\
+  - ui\
+  - tests\
+  - main.py
+  - EJECUTAR.bat
+  - LEEME_COMANDOS.txt
+  - requirements.txt
+
+NO copies ".venv\" a la otra PC:
+  - ".venv\" contiene binarios locales (python.exe / pip.exe) amarrados
+    a tu PC original y tampoco sirve en otra computadora.
+  - Al descomprimir en la otra PC, los scripts de abajo la vuelven a
+    crear automaticamente.
+
+
+2. FORMA MAS FACIL AL DESCOMPRIMIR (CON DOBLE CLIC)
+-----------------------------------------------------------------------
+Abre la carpeta descomprimida en Windows 10/11 y da doble clic en:
+
+    EJECUTAR.bat
+
+La primera vez (requiere internet):
+  - Si esa PC NO tiene Python, instala Python 3.13 oficial (por usuario,
+    normalmente sin pedir administrador).
+  - Crea la carpeta ".venv" local e instala "customtkinter".
+  - Abre la aplicacion.
+A partir de la segunda vez abre directo sin descargar nada.
+
+
+3. FORMA MANUAL EN CMD O POWERSHELL (SIN USAR .BAT)
+-----------------------------------------------------------------------
+Si prefieres copiar y pegar comandos en CMD o PowerShell dentro de la
+carpeta descomprimida (suite_redes):
+
+Paso A - Solo si la PC NO tiene Python instalado:
+    winget install --id Python.Python.3.13 --exact
+
+(Cierra y vuelve a abrir CMD/PowerShell despues de instalar Python).
+
+Paso B - Instalar dependencia y ejecutar (una sola vez el pip):
+    python -m venv .venv
+    .venv\Scripts\python.exe -m pip install -r requirements.txt
+    .venv\Scripts\python.exe main.py
+
+Las siguientes veces, desde esa carpeta basta con:
+    .venv\Scripts\python.exe main.py
+  o simplemente:
+    python main.py
+
+
+4. IMPORTANTE SI NO HAY INTERNET EN LA OTRA PC
+-----------------------------------------------------------------------
+Sin ningun .exe dentro de la carpeta y sin Python ya instalado, Windows
+necesita conexion a internet al menos la primera vez para descargar
+Python oficial y el paquete customtkinter.
+=======================================================================
