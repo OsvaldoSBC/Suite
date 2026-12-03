@@ -79,6 +79,23 @@ class _MIB_IPNETROW(ctypes.Structure):
     ]
 
 
+class _MIB_TCPROW(ctypes.Structure):
+    _fields_ = [
+        ("dwState", wintypes.DWORD),
+        ("dwLocalAddr", wintypes.DWORD),
+        ("dwLocalPort", wintypes.DWORD),
+        ("dwRemoteAddr", wintypes.DWORD),
+        ("dwRemotePort", wintypes.DWORD),
+    ]
+
+
+class _MIB_UDPROW(ctypes.Structure):
+    _fields_ = [
+        ("dwLocalAddr", wintypes.DWORD),
+        ("dwLocalPort", wintypes.DWORD),
+    ]
+
+
 @dataclass(frozen=True)
 class NetworkInterface:
     """Representa una interfaz de red IPv4 activa en Windows."""
@@ -162,6 +179,10 @@ def _get_iphlpapi():
     dll.GetIpNetTable.restype = wintypes.DWORD
     dll.FlushIpNetTable.argtypes = [wintypes.DWORD]
     dll.FlushIpNetTable.restype = wintypes.DWORD
+    dll.GetTcpTable.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.ULONG), wintypes.BOOL]
+    dll.GetTcpTable.restype = wintypes.DWORD
+    dll.GetUdpTable.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.ULONG), wintypes.BOOL]
+    dll.GetUdpTable.restype = wintypes.DWORD
     return dll
 
 
@@ -294,3 +315,56 @@ def resolve_hostname_safe(target_ip: str) -> str:
         return "" if host == target_ip else host
     except OSError:
         return ""
+
+
+def get_local_listening_ports() -> list[dict[str, object]]:
+    """Lee los puertos locales en escucha TCP (LISTEN) y UDP activos en Windows."""
+    dll = _get_iphlpapi()
+    entries: list[dict[str, object]] = []
+    seen: set[tuple[str, str, int]] = set()
+
+    # Puertos TCP en escucha (MIB_TCP_STATE_LISTEN == 2)
+    sz_tcp = wintypes.ULONG(0)
+    dll.GetTcpTable(None, ctypes.byref(sz_tcp), True)
+    if sz_tcp.value > 0:
+        buf = ctypes.create_string_buffer(sz_tcp.value)
+        if dll.GetTcpTable(buf, ctypes.byref(sz_tcp), True) == NO_ERROR:
+            n = struct.unpack_from("<I", buf.raw, 0)[0]
+            row_sz = ctypes.sizeof(_MIB_TCPROW)
+            off = 4
+            for _ in range(n):
+                if off + row_sz > len(buf.raw):
+                    break
+                row = _MIB_TCPROW.from_buffer_copy(buf.raw, off)
+                off += row_sz
+                if row.dwState == 2:
+                    ip_str = win32_ulong_to_ip(row.dwLocalAddr)
+                    port = int(socket.ntohs(row.dwLocalPort & 0xFFFF))
+                    key = ("TCP", ip_str, port)
+                    if key not in seen:
+                        seen.add(key)
+                        entries.append({"protocol": "TCP", "ip": ip_str, "port": port, "state": "LISTEN"})
+
+    # Puertos UDP enlazados localmente
+    sz_udp = wintypes.ULONG(0)
+    dll.GetUdpTable(None, ctypes.byref(sz_udp), True)
+    if sz_udp.value > 0:
+        buf_u = ctypes.create_string_buffer(sz_udp.value)
+        if dll.GetUdpTable(buf_u, ctypes.byref(sz_udp), True) == NO_ERROR:
+            n_u = struct.unpack_from("<I", buf_u.raw, 0)[0]
+            row_sz_u = ctypes.sizeof(_MIB_UDPROW)
+            off = 4
+            for _ in range(n_u):
+                if off + row_sz_u > len(buf_u.raw):
+                    break
+                row = _MIB_UDPROW.from_buffer_copy(buf_u.raw, off)
+                off += row_sz_u
+                ip_str = win32_ulong_to_ip(row.dwLocalAddr)
+                port = int(socket.ntohs(row.dwLocalPort & 0xFFFF))
+                key = ("UDP", ip_str, port)
+                if key not in seen:
+                    seen.add(key)
+                    entries.append({"protocol": "UDP", "ip": ip_str, "port": port, "state": "ABIERTO"})
+
+    entries.sort(key=lambda e: (int(e["port"]), str(e["protocol"]), str(e["ip"])))
+    return entries

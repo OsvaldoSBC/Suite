@@ -99,7 +99,7 @@ class MetricTile(ctk.CTkFrame):
 class MiniAppHeader(ctk.CTkFrame):
     """Encabezado plano unificado para cada mini app con botón de regreso."""
 
-    def __init__(self, master, title: str, subtitle: str, badge_text: str, on_back, **kwargs):
+    def __init__(self, master, title: str, subtitle: str, badge_text: str, on_back, back_text: str = "← Menú", **kwargs):
         super().__init__(
             master,
             fg_color=COLORS["bg_card"],
@@ -112,7 +112,7 @@ class MiniAppHeader(ctk.CTkFrame):
 
         ctk.CTkButton(
             self,
-            text="← Menú",
+            text=back_text,
             width=88,
             height=32,
             corner_radius=6,
@@ -154,3 +154,41 @@ class MiniAppHeader(ctk.CTkFrame):
 
     def set_badge(self, text: str) -> None:
         self.badge.configure(text=text)
+
+
+def create_tabview(master) -> ctk.CTkTabview:
+    """Crea un CTkTabview con la paleta plana y cálida unificada."""
+    return ctk.CTkTabview(
+        master,
+        fg_color=COLORS["bg_card"],
+        border_color=COLORS["border"],
+        border_width=1,
+        corner_radius=8,
+        segmented_button_fg_color=COLORS["bg_inset"],
+        segmented_button_selected_color=COLORS["primary"],
+        segmented_button_selected_hover_color=COLORS["primary_hover"],
+        segmented_button_unselected_color=COLORS["bg_inset"],
+        segmented_button_unselected_hover_color=COLORS["secondary"],
+        text_color=COLORS["text"],
+    )
+
+
+def create_mono_textbox(master, wrap: str = "none") -> ctk.CTkTextbox:
+    """Crea un cuadro de texto monoespaciado de solo lectura/registro."""
+    return ctk.CTkTextbox(
+        master,
+        font=FONTS["mono"],
+        fg_color=COLORS["bg_inset"],
+        text_color=COLORS["text"],
+        border_width=0,
+        corner_radius=6,
+        wrap=wrap,
+    )
+
+
+def set_textbox_content(box: ctk.CTkTextbox, content: str) -> None:
+    """Reemplaza de manera segura el contenido de un CTkTextbox."""
+    box.configure(state="normal")
+    box.delete("1.0", "end")
+    box.insert("1.0", content)
+    box.configure(state="disabled")

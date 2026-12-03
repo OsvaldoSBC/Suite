@@ -21,11 +21,15 @@ except ModuleNotFoundError:
 
 from core.net_utils import NetworkInterface, list_active_interfaces
 from ui.arp_view import ArpView
+from ui.chat_view import ChatView
 from ui.hub_view import HubView
 from ui.ip_calc_view import IpCalcView
 from ui.llc_view import LlcView
+from ui.ping_view import PingView
+from ui.port_scanner_view import PortScannerView
 from ui.scanner_view import ScannerView
 from ui.theme import COLORS, setup_appearance
+from ui.tracert_view import TracertView
 
 
 class SuiteRedesApp(ctk.CTk):
@@ -68,11 +72,16 @@ class SuiteRedesApp(ctk.CTk):
             "scanner": ScannerView(self.container, self.get_selected_iface, lambda: self._open_view("hub")),
             "ip_calc": IpCalcView(self.container, self.get_selected_iface, lambda: self._open_view("hub")),
             "llc": LlcView(self.container, self.get_selected_iface, lambda: self._open_view("hub")),
+            "chat": ChatView(self.container, self.get_selected_iface, lambda: self._open_view("hub")),
+            "ping": PingView(self.container, self.get_selected_iface, lambda: self._open_view("hub")),
+            "tracert": TracertView(self.container, self.get_selected_iface, lambda: self._open_view("hub")),
+            "port_scanner": PortScannerView(self.container, self.get_selected_iface, lambda: self._open_view("hub")),
         }
 
         for v in self.views.values():
             v.grid(row=0, column=0, sticky="nsew")
 
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
         self._open_view("hub")
 
     def get_selected_iface(self) -> Optional[NetworkInterface]:
@@ -99,6 +108,14 @@ class SuiteRedesApp(ctk.CTk):
         if hasattr(view, "on_show"):
             view.on_show()
         view.tkraise()
+
+    def _on_close(self) -> None:
+        for view in self.views.values():
+            if hasattr(view, "cleanup"):
+                view.cleanup()
+            if hasattr(view, "_on_stop"):
+                view._on_stop()
+        self.destroy()
 
 
 def main() -> None:

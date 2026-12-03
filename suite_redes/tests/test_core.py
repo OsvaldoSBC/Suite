@@ -30,7 +30,37 @@ from core.llc_analyzer import (
     parse_frames_batch,
     parse_hex_frame,
 )
-from core.net_utils import get_arp_table, list_active_interfaces
+from core.icmp_proto import (
+    IP_PROTO_ICMP,
+    build_icmp_echo_reply,
+    build_icmp_echo_request,
+    build_icmp_time_exceeded,
+    build_ipv4_packet,
+    compute_checksum,
+    describe_ipv4_icmp_fields,
+    estimate_os_from_ttl,
+    filter_icmp_echo_reply,
+    send_icmp_echo,
+)
+from core.net_utils import get_arp_table, get_local_listening_ports, list_active_interfaces
+from core.ping_tool import format_ping_report, make_ping_payload, run_ping
+from core.port_scanner import (
+    build_tcp_syn_packet,
+    describe_tcp_packet_fields,
+    filter_scan_entries,
+    format_port_scan_csv,
+    format_port_scan_txt,
+    parse_port_spec,
+    run_port_scan,
+)
+from core.tcp_chat import TcpChatClient, TcpChatServer, build_ipv4_tcp_data_packet
+from core.tracert_tool import format_tracert_report, run_tracert
+from core.udp_chat import (
+    UdpChatNode,
+    build_ipv4_udp_packet,
+    compute_subnet_broadcast,
+    describe_udp_packet_fields,
+)
 
 
 class TestArpProtocol(unittest.TestCase):
@@ -280,6 +310,257 @@ class TestWin32NetUtils(unittest.TestCase):
         self.assertIsInstance(ifaces, list)
         table = get_arp_table()
         self.assertIsInstance(table, list)
+        local_ports = get_local_listening_ports()
+        self.assertIsInstance(local_ports, list)
+
+
+class TestIcmpProtoAndPing(unittest.TestCase):
+    def test_icmp_packet_checksum_and_filters(self):
+        payload = make_ping_payload(32)
+        self.assertEqual(len(payload), 32)
+        req_icmp = build_icmp_echo_request(0x1234, 5, payload)
+        self.assertEqual(req_icmp[0], 8)
+        self.assertEqual(compute_checksum(req_icmp), 0)
+
+        rep_icmp = build_icmp_echo_reply(0x1234, 5, payload)
+        self.assertEqual(rep_icmp[0], 0)
+        self.assertEqual(compute_checksum(rep_icmp), 0)
+
+        ip_pkt = build_ipv4_packet("8.8.8.8", "192.168.1.10", IP_PROTO_ICMP, 56, rep_icmp)
+        self.assertEqual(compute_checksum(ip_pkt[:20]), 0)
+        checks = filter_icmp_echo_reply(ip_pkt, "8.8.8.8", 0x1234, 5)
+        self.assertEqual(len(checks), 5)
+        self.assertTrue(all(c.passed for c in checks))
+
+        # Filtro 4 debe fallar si el número de secuencia no coincide
+        bad_checks = filter_icmp_echo_reply(ip_pkt, "8.8.8.8", 0x1234, 99)
+        self.assertFalse(bad_checks[3].passed)
+
+        # Time Exceeded (Type 11) incluye 28 bytes del paquete original
+        te = build_icmp_time_exceeded(ip_pkt)
+        self.assertEqual(te[0], 11)
+        self.assertEqual(len(te), 36)
+        self.assertEqual(compute_checksum(te), 0)
+
+        fields = describe_ipv4_icmp_fields(ip_pkt)
+        self.assertTrue(any("ICMP Type" in f[1] for f in fields))
+        self.assertIn("Windows", estimate_os_from_ttl(128))
+        self.assertIn("Linux", estimate_os_from_ttl(64))
+
+    def test_live_loopback_ping(self):
+        res = send_icmp_echo("127.0.0.1", ttl=64, timeout_ms=1000, sequence=1)
+        self.assertTrue(res.success)
+        self.assertEqual(res.responder_ip, "127.0.0.1")
+        self.assertTrue(all(c.passed for c in res.filters))
+
+        ip, results, stats = run_ping("127.0.0.1", count=2, interval_s=0.05, timeout_ms=1000)
+        self.assertEqual(ip, "127.0.0.1")
+        self.assertEqual(stats.sent, 2)
+        self.assertEqual(stats.received, 2)
+        self.assertEqual(stats.loss_pct, 0.0)
+        report = format_ping_report("127.0.0.1", ip, results, stats)
+        self.assertIn("REPORTE PING ICMP", report)
+
+
+class TestTracertTool(unittest.TestCase):
+    def test_loopback_tracert(self):
+        target_ip, hops = run_tracert(
+            "127.0.0.1",
+            max_hops=5,
+            probes_per_hop=1,
+            timeout_ms=1000,
+            resolve_dns=False,
+        )
+        self.assertEqual(target_ip, "127.0.0.1")
+        self.assertEqual(len(hops), 1)
+        self.assertTrue(hops[0].reached_destination)
+        self.assertEqual(hops[0].responder_ip, "127.0.0.1")
+        rep = format_tracert_report("127.0.0.1", target_ip, hops)
+        self.assertIn("REPORTE TRACERT ICMP", rep)
+
+
+class TestUdpChat(unittest.TestCase):
+    def test_packet_fields_and_loopback_messaging(self):
+        import threading
+
+        self.assertEqual(compute_subnet_broadcast("192.168.10.42", "255.255.255.0"), "192.168.10.255")
+        pkt = build_ipv4_udp_packet("127.0.0.1", 5000, "127.0.0.1", 5001, b"Hola UDP")
+        self.assertEqual(len(pkt), 20 + 8 + 8)
+        fields = describe_udp_packet_fields(pkt)
+        self.assertTrue(any("Puerto Origen UDP" in f[1] and f[2] == "5000" for f in fields))
+
+        received = []
+        evt = threading.Event()
+        node_a = UdpChatNode()
+        node_b = UdpChatNode()
+        try:
+            port_a = node_a.start(0, bind_ip="127.0.0.1")
+            port_b = node_b.start(
+                0,
+                bind_ip="127.0.0.1",
+                on_message=lambda m: (received.append(m), evt.set()),
+            )
+            self.assertGreater(port_a, 0)
+            self.assertGreater(port_b, 0)
+
+            out = node_a.send_message("127.0.0.1", port_b, "Prueba de red", alias="Alumno")
+            self.assertEqual(out.text, "[Alumno] Prueba de red")
+            self.assertTrue(evt.wait(timeout=2.0))
+            self.assertEqual(len(received), 1)
+            self.assertEqual(received[0].text, "[Alumno] Prueba de red")
+            self.assertEqual(received[0].src_port, port_a)
+        finally:
+            node_a.stop()
+            node_b.stop()
+
+    def test_tcp_chat_server_and_client(self):
+        import threading
+
+        pkt = build_ipv4_tcp_data_packet("127.0.0.1", 5000, "127.0.0.1", 5001, b"Hola TCP")
+        fields = describe_tcp_packet_fields(pkt)
+        self.assertTrue(any("Payload UTF-8" in f[1] and f[2] == "Hola TCP" for f in fields))
+
+        srv_msgs = []
+        cli_msgs = []
+        evt_srv = threading.Event()
+        evt_cli = threading.Event()
+        evt_conn = threading.Event()
+
+        server = TcpChatServer()
+        client = TcpChatClient()
+        try:
+            port = server.start(
+                0,
+                bind_ip="127.0.0.1",
+                on_message=lambda m: (srv_msgs.append(m), evt_srv.set()),
+                on_peer_event=lambda cnt, _n: evt_conn.set() if cnt > 0 else None,
+            )
+            client.connect(
+                "127.0.0.1",
+                port,
+                on_message=lambda m: (cli_msgs.append(m), evt_cli.set()),
+            )
+            self.assertTrue(evt_conn.wait(timeout=2.0))
+
+            out_c = client.send_message("Mensaje al servidor", alias="Cli")
+            self.assertEqual(out_c.protocol, "TCP")
+            self.assertTrue(evt_srv.wait(timeout=2.0))
+            self.assertEqual(srv_msgs[0].text, "[Cli] Mensaje al servidor")
+
+            out_s = server.send_message("Respuesta del servidor", alias="Srv")
+            self.assertEqual(out_s.protocol, "TCP")
+            self.assertTrue(evt_cli.wait(timeout=2.0))
+            self.assertEqual(cli_msgs[0].text, "[Srv] Respuesta del servidor")
+        finally:
+            client.stop()
+            server.stop()
+
+
+class TestPortScanner(unittest.TestCase):
+    def test_port_spec_and_tcp_syn_packet(self):
+        self.assertEqual(parse_port_spec("443, 80, 20-22, 80"), [20, 21, 22, 80, 443])
+        with self.assertRaises(ValueError):
+            parse_port_spec("100-50")
+        with self.assertRaises(ValueError):
+            parse_port_spec("70000")
+
+        syn_pkt = build_tcp_syn_packet("192.168.1.5", "192.168.1.1", 50000, 80)
+        self.assertEqual(len(syn_pkt), 40)
+        fields = describe_tcp_packet_fields(syn_pkt)
+        self.assertTrue(any("SYN" in f[2] for f in fields))
+
+    def test_scan_local_open_and_closed_port(self):
+        import threading
+
+        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(2)
+        open_port = srv.getsockname()[1]
+
+        # Obtener un puerto cerrado libre temporalmente
+        tmp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        tmp.bind(("127.0.0.1", 0))
+        closed_port = tmp.getsockname()[1]
+        tmp.close()
+
+        def _accept_once():
+            try:
+                conn, _ = srv.accept()
+                conn.sendall(b"220 SuiteRedes Test Banner\r\n")
+                conn.close()
+            except OSError:
+                pass
+
+        t = threading.Thread(target=_accept_once, daemon=True)
+        t.start()
+        try:
+            ip, entries = run_port_scan("127.0.0.1", [open_port, closed_port], timeout_ms=2500, max_workers=2)
+            self.assertEqual(ip, "127.0.0.1")
+            by_port = {e.port: e for e in entries}
+            self.assertEqual(by_port[open_port].state, "Abierto")
+            self.assertIn("SuiteRedes Test Banner", by_port[open_port].banner)
+            self.assertEqual(by_port[closed_port].state, "Cerrado")
+
+            txt = format_port_scan_txt("127.0.0.1", ip, entries, only_open=True)
+            csv = format_port_scan_csv(entries, only_open=True)
+            self.assertIn(str(open_port), txt)
+            self.assertNotIn(str(closed_port), csv)
+        finally:
+            srv.close()
+
+    def test_scan_udp_open_echo_silent_and_closed(self):
+        import threading
+
+        # Puerto UDP que responde eco (Abierto)
+        udp_echo = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        udp_echo.bind(("127.0.0.1", 0))
+        udp_echo.settimeout(1.5)
+        echo_port = udp_echo.getsockname()[1]
+
+        # Puerto UDP silencioso (Abierto|Filtrado)
+        udp_silent = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        udp_silent.bind(("127.0.0.1", 0))
+        silent_port = udp_silent.getsockname()[1]
+
+        # Puerto UDP cerrado (WinError 10054 -> Cerrado)
+        tmp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        tmp.bind(("127.0.0.1", 0))
+        closed_port = tmp.getsockname()[1]
+        tmp.close()
+
+        def _echo_once():
+            try:
+                data, addr = udp_echo.recvfrom(256)
+                udp_echo.sendto(b"ECHO:" + data, addr)
+            except OSError:
+                pass
+
+        t = threading.Thread(target=_echo_once, daemon=True)
+        t.start()
+        try:
+            ip, entries = run_port_scan(
+                "127.0.0.1",
+                [echo_port, silent_port, closed_port],
+                timeout_ms=250,
+                max_workers=3,
+                protocol="UDP",
+            )
+            self.assertEqual(ip, "127.0.0.1")
+            by_port = {e.port: e for e in entries}
+            self.assertEqual(by_port[echo_port].state, "Abierto")
+            self.assertIn("ECHO:", by_port[echo_port].banner)
+            self.assertEqual(by_port[silent_port].state, "Abierto|Filtrado")
+            self.assertEqual(by_port[closed_port].state, "Cerrado")
+
+            visible = filter_scan_entries(entries, hide_closed=True)
+            self.assertEqual([e.port for e in visible], sorted([echo_port, silent_port]))
+
+            local_ports = get_local_listening_ports()
+            udp_ports_found = {(r["protocol"], r["port"]) for r in local_ports}
+            self.assertIn(("UDP", silent_port), udp_ports_found)
+        finally:
+            udp_echo.close()
+            udp_silent.close()
 
 
 if __name__ == "__main__":

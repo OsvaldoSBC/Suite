@@ -1,4 +1,4 @@
-"""Menú principal simple, plano y cálido con acceso directo a cada mini app."""
+"""Menú principal con cuadrícula centrada de botones cuadrados con ícono."""
 
 from __future__ import annotations
 
@@ -12,29 +12,59 @@ from ui.theme import COLORS, FONTS, CardFrame
 MINI_APPS = [
     {
         "key": "arp",
+        "icon": "⇄",
         "title": "Protocolo ARP",
-        "desc": "Resuelve la MAC de una IP, arma las tramas byte a byte y valida los 5 filtros.",
+        "hint": "Tramas y 5 filtros",
     },
     {
         "key": "scanner",
+        "icon": "◎",
         "title": "Scanner ARP",
-        "desc": "Escanea equipos activos en tu red local y exporta la tabla IP y MAC.",
+        "hint": "Equipos en subred",
     },
     {
         "key": "ip_calc",
+        "icon": "⊞",
         "title": "Calculadora IP",
-        "desc": "Identifica clase o red privada y calcula subredes, máscara y hosts.",
+        "hint": "Clases y subredes",
     },
     {
         "key": "llc",
+        "icon": "▤",
         "title": "Analizador LLC",
-        "desc": "Decodifica tramas Ethernet 802.3 / LLC (DSAP, SSAP y campo Control).",
+        "hint": "Tramas 802.2 / HDLC",
+    },
+    {
+        "key": "chat",
+        "icon": "✉",
+        "title": "Chat UDP / TCP",
+        "hint": "UDP y TCP Srv/Cli",
+    },
+    {
+        "key": "ping",
+        "icon": "◉",
+        "title": "Ping ICMP",
+        "hint": "Echo Request / Reply",
+    },
+    {
+        "key": "tracert",
+        "icon": "⤴",
+        "title": "Tracert",
+        "hint": "Ruta por saltos TTL",
+    },
+    {
+        "key": "port_scanner",
+        "icon": "⛨",
+        "title": "Scanner Puertos",
+        "hint": "TCP · UDP · Local",
     },
 ]
 
+TILE_SIZE = 158
+
 
 class HubView(ctk.CTkFrame):
-    """Pantalla principal limpia con 4 botones planos para las mini apps."""
+    """Pantalla principal con botones cuadrados compactos centrados en pantalla."""
 
     def __init__(
         self,
@@ -56,7 +86,7 @@ class HubView(ctk.CTkFrame):
 
         # --- Cabecera simple ---
         top = ctk.CTkFrame(self, fg_color="transparent")
-        top.grid(row=0, column=0, sticky="ew", pady=(4, 14))
+        top.grid(row=0, column=0, sticky="ew", pady=(2, 10))
         top.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(
@@ -76,7 +106,7 @@ class HubView(ctk.CTkFrame):
 
         # --- Barra de interfaz compacta y plana ---
         net_bar = CardFrame(self)
-        net_bar.grid(row=1, column=0, sticky="ew", pady=(0, 14))
+        net_bar.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         net_bar.grid_columnconfigure(1, weight=1)
 
         ctk.CTkLabel(
@@ -84,7 +114,7 @@ class HubView(ctk.CTkFrame):
             text="Red:",
             font=FONTS["body_bold"],
             text_color=COLORS["text_dim"],
-        ).grid(row=0, column=0, padx=(14, 8), pady=(10, 4), sticky="w")
+        ).grid(row=0, column=0, padx=(14, 8), pady=(9, 4), sticky="w")
 
         labels = [i.label for i in interfaces] or ["Sin interfaces IPv4 activas"]
         self.iface_menu = ctk.CTkOptionMenu(
@@ -102,7 +132,7 @@ class HubView(ctk.CTkFrame):
             height=30,
             corner_radius=6,
         )
-        self.iface_menu.grid(row=0, column=1, padx=4, pady=(10, 4), sticky="ew")
+        self.iface_menu.grid(row=0, column=1, padx=4, pady=(9, 4), sticky="ew")
         if selected_iface:
             self.iface_menu.set(selected_iface.label)
 
@@ -117,7 +147,7 @@ class HubView(ctk.CTkFrame):
             text_color=COLORS["text"],
             font=FONTS["small_bold"],
             command=on_refresh_ifaces,
-        ).grid(row=0, column=2, padx=(6, 14), pady=(10, 4), sticky="e")
+        ).grid(row=0, column=2, padx=(6, 14), pady=(9, 4), sticky="e")
 
         self.net_summary = ctk.CTkLabel(
             net_bar,
@@ -126,29 +156,32 @@ class HubView(ctk.CTkFrame):
             text_color=COLORS["text_dim"],
             anchor="w",
         )
-        self.net_summary.grid(row=1, column=0, columnspan=3, padx=14, pady=(2, 10), sticky="w")
+        self.net_summary.grid(row=1, column=0, columnspan=3, padx=14, pady=(2, 9), sticky="w")
 
-        # --- Cuadrícula 2x2 de botones planos y uniformes ---
-        grid = ctk.CTkFrame(self, fg_color="transparent")
-        grid.grid(row=2, column=0, sticky="nsew", pady=(0, 12))
-        grid.grid_columnconfigure((0, 1), weight=1, uniform="col")
-        grid.grid_rowconfigure((0, 1), weight=1, uniform="row")
+        # --- Escenario centrado con botones cuadrados compactos (4 x 2) ---
+        center_stage = ctk.CTkFrame(self, fg_color="transparent")
+        center_stage.grid(row=2, column=0, sticky="nsew")
+        center_stage.grid_columnconfigure((0, 2), weight=1)
+        center_stage.grid_columnconfigure(1, weight=0)
+        center_stage.grid_rowconfigure((0, 2), weight=1)
+        center_stage.grid_rowconfigure(1, weight=0)
+
+        tiles_grid = ctk.CTkFrame(center_stage, fg_color="transparent")
+        tiles_grid.grid(row=1, column=1)
 
         for idx, app in enumerate(MINI_APPS):
-            r, c = divmod(idx, 2)
-            card = self._build_app_button(grid, app)
-            pad_r = (0, 7) if c == 0 else (7, 0)
-            pad_b = (0, 7) if r == 0 else (7, 0)
-            card.grid(row=r, column=c, padx=pad_r, pady=pad_b, sticky="nsew")
+            r, c = divmod(idx, 4)
+            tile = self._build_square_tile(tiles_grid, app)
+            tile.grid(row=r, column=c, padx=8, pady=8)
 
         # --- Pie discreto ---
         ctk.CTkLabel(
             self,
-            text="Próximamente: Chat  ·  Ping  ·  Tracert  ·  Scanner de Puertos",
+            text="8 herramientas activas  ·  Capas 2, 3 y 4 (ARP, LLC, IP, ICMP, UDP y TCP)",
             font=FONTS["small"],
             text_color=COLORS["text_muted"],
             anchor="center",
-        ).grid(row=3, column=0, pady=(2, 0))
+        ).grid(row=3, column=0, pady=(4, 0))
 
     @staticmethod
     def _format_iface_line(iface: Optional[NetworkInterface]) -> str:
@@ -159,62 +192,74 @@ class HubView(ctk.CTkFrame):
             f"Máscara: {iface.mask} (/{iface.prefix})   |   Puerta de enlace: {iface.gateway}"
         )
 
-    def _build_app_button(self, parent, app: dict) -> ctk.CTkFrame:
+    def _build_square_tile(self, parent, app: dict) -> ctk.CTkFrame:
         card = ctk.CTkFrame(
             parent,
+            width=TILE_SIZE,
+            height=TILE_SIZE,
             fg_color=COLORS["bg_card"],
             border_color=COLORS["border"],
             border_width=1,
-            corner_radius=10,
+            corner_radius=12,
             cursor="hand2",
         )
-        card.grid_columnconfigure(0, weight=1)
-        card.grid_rowconfigure(1, weight=1)
+        card.pack_propagate(False)
+        card.grid_propagate(False)
+
+        inner = ctk.CTkFrame(card, fg_color="transparent")
+        inner.place(relx=0.5, rely=0.5, anchor="center")
+
+        icon_box = ctk.CTkFrame(
+            inner,
+            width=50,
+            height=50,
+            corner_radius=12,
+            fg_color=COLORS["accent_soft"],
+            border_width=0,
+        )
+        icon_box.pack(pady=(0, 10))
+        icon_box.pack_propagate(False)
+
+        icon_lbl = ctk.CTkLabel(
+            icon_box,
+            text=app["icon"],
+            font=("Segoe UI Symbol", 24, "bold"),
+            text_color=COLORS["primary"],
+        )
+        icon_lbl.place(relx=0.5, rely=0.5, anchor="center")
 
         title_lbl = ctk.CTkLabel(
-            card,
+            inner,
             text=app["title"],
-            font=("Segoe UI", 19, "bold"),
-            text_color=COLORS["text"],
-            anchor="w",
-        )
-        title_lbl.grid(row=0, column=0, padx=20, pady=(20, 6), sticky="w")
-
-        desc_lbl = ctk.CTkLabel(
-            card,
-            text=app["desc"],
-            font=FONTS["body"],
-            text_color=COLORS["text_dim"],
-            anchor="nw",
-            justify="left",
-            wraplength=390,
-        )
-        desc_lbl.grid(row=1, column=0, padx=20, pady=(0, 12), sticky="nsew")
-
-        open_btn = ctk.CTkButton(
-            card,
-            text="Abrir",
-            width=96,
-            height=34,
-            corner_radius=6,
-            fg_color=COLORS["primary"],
-            hover_color=COLORS["primary_hover"],
-            text_color=COLORS["white"],
             font=FONTS["body_bold"],
-            command=lambda k=app["key"]: self._on_open_app(k),
+            text_color=COLORS["text"],
+            anchor="center",
         )
-        open_btn.grid(row=2, column=0, padx=20, pady=(0, 18), sticky="w")
+        title_lbl.pack(pady=(0, 2))
+
+        hint_lbl = ctk.CTkLabel(
+            inner,
+            text=app["hint"],
+            font=FONTS["small"],
+            text_color=COLORS["text_muted"],
+            anchor="center",
+        )
+        hint_lbl.pack()
 
         def _on_enter(_evt):
-            card.configure(fg_color=COLORS["bg_card_hover"])
+            card.configure(fg_color=COLORS["bg_card_hover"], border_color=COLORS["primary"])
+            icon_box.configure(fg_color=COLORS["primary"])
+            icon_lbl.configure(text_color=COLORS["white"])
 
         def _on_leave(_evt):
-            card.configure(fg_color=COLORS["bg_card"])
+            card.configure(fg_color=COLORS["bg_card"], border_color=COLORS["border"])
+            icon_box.configure(fg_color=COLORS["accent_soft"])
+            icon_lbl.configure(text_color=COLORS["primary"])
 
         def _on_click(_evt):
             self._on_open_app(app["key"])
 
-        for w in (card, title_lbl, desc_lbl):
+        for w in (card, inner, icon_box, icon_lbl, title_lbl, hint_lbl):
             w.bind("<Enter>", _on_enter)
             w.bind("<Leave>", _on_leave)
             w.bind("<Button-1>", _on_click)
