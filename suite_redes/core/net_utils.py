@@ -1,8 +1,4 @@
-"""Utilidades de red nativas de Windows via ctypes (iphlpapi.dll).
-
-Provee detección de interfaces IPv4 activas, resolución ARP via SendARP
-y lectura de la tabla ARP del sistema sin requerir Npcap ni drivers externos.
-"""
+"""Utilidades de red en Windows mediante iphlpapi.dll (sin Npcap)."""
 
 from __future__ import annotations
 
@@ -250,7 +246,7 @@ def resolve_mac_sendarp(target_ip: str, src_ip: Optional[str] = None) -> tuple[O
 
 
 def get_arp_table() -> list[dict[str, str]]:
-    """Lee la caché ARP actual del sistema operativo (equivalente a `arp -a`)."""
+    """Lee la caché ARP actual del sistema operativo (arp -a)."""
     dll = _get_iphlpapi()
     size = wintypes.ULONG(0)
     dll.GetIpNetTable(None, ctypes.byref(size), True)

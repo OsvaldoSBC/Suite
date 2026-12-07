@@ -1,10 +1,4 @@
-"""Lógica compartida de paquetes IPv4 e ICMP para Ping y Tracert.
-
-Construye byte a byte encabezados IPv4 (20 bytes) e ICMP (Echo Request,
-Echo Reply y Time Exceeded), calcula y verifica el checksum RFC 1071,
-aplica los 5 filtros de recepción sobre respuestas ICMP y ejecuta sondas
-ICMP reales en Windows mediante iphlpapi.dll (IcmpSendEcho, sin Npcap).
-"""
+"""Paquetes IPv4/ICMP (checksum RFC 1071, filtros y sondas con iphlpapi.dll)."""
 
 from __future__ import annotations
 

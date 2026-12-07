@@ -1,8 +1,4 @@
-"""Modulo del protocolo ARP.
-
-Construye la trama Ethernet + ARP de 60 bytes para solicitud ARP
-y valida la respuesta aplicando los 5 filtros de recepcion.
-"""
+"""Armado de tramas ARP y validacion de respuesta con 5 filtros."""
 
 from __future__ import annotations
 
@@ -28,7 +24,7 @@ MIN_ETH_FRAME_LEN = 60
 
 @dataclass(frozen=True)
 class ArpFilterCheck:
-    """Resultado de uno de los 5 filtros de validación de respuesta ARP."""
+    """Resultado de un filtro de recepcion ARP."""
 
     name: str
     expected: str
@@ -38,7 +34,7 @@ class ArpFilterCheck:
 
 @dataclass(frozen=True)
 class ArpResolutionResult:
-    """Resultado completo de una resolución ARP (solicitud, respuesta, filtros y MAC)."""
+    """Resultado de una resolucion ARP."""
 
     success: bool
     src_ip: str
@@ -196,8 +192,7 @@ def resolve_arp(src_ip: str, src_mac: str, target_ip: str) -> ArpResolutionResul
 
     req_frame = build_arp_request_frame(src_mac_bytes, src_ip_bytes, target_ip_bytes)
 
-    # Si se consulta la propia IP local, Windows SendARP también responde con la MAC local;
-    # garantizamos el caso local y consultamos SendARP para obtener latencia real.
+    # SendARP devuelve error cuando se consulta la propia IP en algunos adaptadores; se respalda con MAC local.
     mac_bytes, elapsed_ms, err = resolve_mac_sendarp(target_ip, src_ip)
     if mac_bytes is None and target_ip == src_ip:
         mac_bytes = src_mac_bytes

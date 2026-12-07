@@ -1,4 +1,4 @@
-"""Mini app: Tracert ICMP (rastreo salto a salto manipulando TTL de IPv4)."""
+"""Vista de Tracert ICMP salto a salto manipulando TTL IPv4."""
 
 from __future__ import annotations
 
@@ -29,8 +29,6 @@ from ui.theme import (
 
 
 class TracertView(ctk.CTkFrame):
-    """Vista de Tracert ICMP (TTL progresivo 1..N)."""
-
     def __init__(self, master, get_iface, on_back, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self.get_iface = get_iface
@@ -56,7 +54,6 @@ class TracertView(ctk.CTkFrame):
         )
         self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-        # --- Controles ---
         ctrl = CardFrame(self)
         ctrl.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         ctrl.grid_columnconfigure(1, weight=1)
@@ -166,7 +163,6 @@ class TracertView(ctk.CTkFrame):
             hover_color=COLORS["primary_hover"],
         ).pack(side="left")
 
-        # --- Métricas ---
         metrics = ctk.CTkFrame(self, fg_color="transparent")
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
@@ -180,7 +176,6 @@ class TracertView(ctk.CTkFrame):
         self.tile_state = MetricTile(metrics, "Estado", "Listo")
         self.tile_state.grid(row=0, column=3, padx=(5, 0), sticky="ew")
 
-        # --- Pestañas ---
         self.tabs = create_tabview(self)
         self.tabs.grid(row=3, column=0, sticky="nsew")
 

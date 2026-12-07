@@ -18,8 +18,6 @@ from ui.theme import COLORS, FONTS, CardFrame, MetricTile, MiniAppHeader
 
 
 class ArpView(ctk.CTkFrame):
-    """Vista de Protocolo ARP."""
-
     def __init__(self, master, get_iface, on_back, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self.get_iface = get_iface
@@ -40,7 +38,6 @@ class ArpView(ctk.CTkFrame):
         )
         self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-        # --- Entradas ---
         ctrl = CardFrame(self)
         ctrl.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         ctrl.grid_columnconfigure(1, weight=1)
@@ -108,7 +105,6 @@ class ArpView(ctk.CTkFrame):
             command=self._on_export,
         ).grid(row=0, column=4, padx=(6, 14), pady=10)
 
-        # --- Métricas ---
         metrics = ctk.CTkFrame(self, fg_color="transparent")
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
@@ -122,7 +118,6 @@ class ArpView(ctk.CTkFrame):
         self.tile_ms = MetricTile(metrics, "Estado", "Listo")
         self.tile_ms.grid(row=0, column=3, padx=(5, 0), sticky="ew")
 
-        # --- Pestañas internas ---
         self.tabs = ctk.CTkTabview(
             self,
             fg_color=COLORS["bg_card"],

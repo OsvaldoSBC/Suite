@@ -1,4 +1,4 @@
-"""Archivo principal de Suite de Redes."""
+"""Punto de entrada de Suite de Redes."""
 
 from __future__ import annotations
 
@@ -33,7 +33,6 @@ from ui.tracert_view import TracertView
 
 
 class SuiteRedesApp(ctk.CTk):
-    """Ventana principal de la aplicacion."""
 
     def __init__(self) -> None:
         super().__init__()

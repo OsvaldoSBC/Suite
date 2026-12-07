@@ -22,8 +22,6 @@ PAGE_SIZE = 100
 
 
 class IpCalcView(ctk.CTkFrame):
-    """Calculadora de Direccionamiento IP."""
-
     def __init__(self, master, get_iface, on_back, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self.get_iface = get_iface
@@ -44,7 +42,6 @@ class IpCalcView(ctk.CTkFrame):
         )
         self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-        # --- Entradas ---
         ctrl = CardFrame(self)
         ctrl.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         ctrl.grid_columnconfigure(1, weight=1)
@@ -79,7 +76,7 @@ class IpCalcView(ctk.CTkFrame):
         )
         self.preview_lbl.grid(row=0, column=2, columnspan=4, padx=(8, 14), pady=(10, 6), sticky="e")
 
-        # --- Ficha de clasificación automática ---
+        # Ficha de clasificacion
         cls_box = ctk.CTkFrame(ctrl, fg_color=COLORS["bg_inset"], corner_radius=6)
         cls_box.grid(row=1, column=0, columnspan=6, padx=14, pady=(0, 6), sticky="ew")
         cls_box.grid_columnconfigure(0, weight=1)
@@ -182,7 +179,6 @@ class IpCalcView(ctk.CTkFrame):
             command=self._on_calculate,
         ).grid(row=2, column=5, padx=(0, 14), pady=(4, 10))
 
-        # --- Métricas ---
         res_row = ctk.CTkFrame(self, fg_color="transparent")
         res_row.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         res_row.grid_columnconfigure((0, 1, 2, 3), weight=1)
@@ -205,7 +201,7 @@ class IpCalcView(ctk.CTkFrame):
         )
         self.bin_lbl.grid(row=1, column=0, columnspan=4, padx=4, pady=(5, 0), sticky="w")
 
-        # --- Paneles lado a lado: Subredes | Hosts ---
+        # Subredes y hosts
         split = ctk.CTkFrame(self, fg_color="transparent")
         split.grid(row=3, column=0, sticky="nsew")
         split.grid_columnconfigure((0, 1), weight=1)
@@ -412,7 +408,7 @@ class IpCalcView(ctk.CTkFrame):
             messagebox.showerror("IP inválida", "El formato de IP/prefijo no es válido.")
             return
 
-        mode: CalcMode = self.mode_var.get()  # type: ignore
+        mode: CalcMode = self.mode_var.get()
         try:
             raw_val = self.val_entry.get().strip()
             if mode == "prefix":

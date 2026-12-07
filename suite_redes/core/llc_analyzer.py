@@ -1,16 +1,4 @@
-"""Analizador de Tramas LLC (IEEE 802.2 / IEEE 802.3).
-
-Decodifica:
-- Encabezado MAC (bytes 0..13): DD, DF y Longitud / EtherType.
-- Encabezado LLC (bytes 14+):
-    * DSAP (byte 14): protocolo SAP (bits 7..1) + bit I/G (Individual / Grupo).
-    * SSAP (byte 15): protocolo SAP (bits 7..1) + bit C/R (Comando / Respuesta).
-    * Control (byte 16 y 17):
-        - Información (bit 0 == 0): N(S), N(R), P/F.
-        - Supervisión (bits 1..0 == 01): RR, RNR, REJ, SREJ, N(R), P/F.
-        - No Numerada (bits 1..0 == 11): SNRM, SNRME, SARM, SARME, SABM, SABME,
-          UA, DISC, RD, DM, UI, XID, TEST, FRMR, SIM, RIM, UP, RSET y P/F.
-"""
+"""Analizador de tramas LLC (IEEE 802.2 / 802.3): encabezado MAC, DSAP, SSAP y Control."""
 
 from __future__ import annotations
 

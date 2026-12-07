@@ -44,13 +44,10 @@ FONTS = {
 
 
 def setup_appearance() -> None:
-    """Configura el tema claro plano global."""
     ctk.set_appearance_mode("light")
 
 
 class CardFrame(ctk.CTkFrame):
-    """Contenedor con borde para tarjetas."""
-
     def __init__(self, master, **kwargs):
         kwargs.setdefault("fg_color", COLORS["bg_card"])
         kwargs.setdefault("border_color", COLORS["border"])
@@ -60,8 +57,6 @@ class CardFrame(ctk.CTkFrame):
 
 
 class MetricTile(ctk.CTkFrame):
-    """Bloque simple para mostrar un valor de resumen."""
-
     def __init__(self, master, label: str, value: str = "-", accent: str | None = None, **kwargs):
         super().__init__(
             master,
@@ -96,8 +91,6 @@ class MetricTile(ctk.CTkFrame):
 
 
 class MiniAppHeader(ctk.CTkFrame):
-    """Barra superior de cada herramienta con boton de regreso."""
-
     def __init__(self, master, title: str, subtitle: str, badge_text: str, on_back, back_text: str = "← Menú", **kwargs):
         super().__init__(
             master,
@@ -156,7 +149,6 @@ class MiniAppHeader(ctk.CTkFrame):
 
 
 def create_tabview(master) -> ctk.CTkTabview:
-    """Crea un CTkTabview con los colores del tema."""
     return ctk.CTkTabview(
         master,
         fg_color=COLORS["bg_card"],
@@ -173,7 +165,6 @@ def create_tabview(master) -> ctk.CTkTabview:
 
 
 def create_mono_textbox(master, wrap: str = "none") -> ctk.CTkTextbox:
-    """Crea un cuadro de texto monoespaciado de solo lectura/registro."""
     return ctk.CTkTextbox(
         master,
         font=FONTS["mono"],
@@ -186,7 +177,6 @@ def create_mono_textbox(master, wrap: str = "none") -> ctk.CTkTextbox:
 
 
 def set_textbox_content(box: ctk.CTkTextbox, content: str) -> None:
-    """Reemplaza de manera segura el contenido de un CTkTextbox."""
     box.configure(state="normal")
     box.delete("1.0", "end")
     box.insert("1.0", content)

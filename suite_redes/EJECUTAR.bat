@@ -4,36 +4,33 @@ chcp 65001 >nul
 cd /d "%~dp0"
 title Suite de Redes - Iniciando...
 
-echo ==================================================
-echo   Suite de Redes - Verificando entorno
-echo ==================================================
+echo Suite de Redes - Verificando entorno
 
-REM 1. Si ya existe .venv funcional en esta PC, iniciar directo
+REM Verificar entorno virtual local
 if not exist ".venv\Scripts\python.exe" goto :find_python
 ".venv\Scripts\python.exe" -c "import tkinter, customtkinter" >nul 2>&1
 if not errorlevel 1 goto :launch_app
 
-echo [!] El entorno .venv actual no corresponde a esta PC. Se recreara...
+echo El entorno .venv actual no corresponde a esta PC. Se recreara...
 rmdir /s /q ".venv" >nul 2>&1
 
 :find_python
 set "PY_CMD="
 
-REM 2a. Probar lanzador py y comando python en PATH (descartando alias de MS Store)
+REM Buscar Python 3.10 o superior en PATH
 for /f "delims=" %%P in ('py -3 -c "import sys, tkinter; assert sys.version_info >= (3, 10); print(sys.executable)" 2^>nul') do set "PY_CMD=%%P"
 if defined PY_CMD goto :setup_venv
 
 for /f "delims=" %%P in ('python -c "import sys, tkinter; assert sys.version_info >= (3, 10); print(sys.executable)" 2^>nul') do set "PY_CMD=%%P"
 if defined PY_CMD goto :setup_venv
 
-REM 2b. Buscar instalaciones comunes de Python por si no estan en PATH actual
+REM Revisar rutas de instalacion comunes
 call :scan_python_dirs
 if defined PY_CMD goto :setup_venv
 
-REM 3. Si no hay Python en la PC, instalar Python 3.13 oficial (por usuario, sin .exe dentro del proyecto)
-echo [!] No se detecto Python 3.10+ con Tkinter en esta PC.
-echo [*] Se intentara instalar Python 3.13 oficial automaticamente.
-echo     (Requiere conexion a internet solo la primera vez)
+REM Instalar Python 3.13 si no se detecto ninguno
+echo No se detecto Python 3.10+ con Tkinter en esta PC.
+echo Se intentara instalar Python 3.13 automaticamente (requiere internet la primera vez).
 echo.
 
 where winget >nul 2>&1

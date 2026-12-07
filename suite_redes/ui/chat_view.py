@@ -1,4 +1,4 @@
-"""Mini app: Chat UDP y TCP (Servidor / Cliente) con inspección de paquetes."""
+"""Vista de Chat UDP y TCP (Servidor / Cliente) con inspeccion de paquetes."""
 
 from __future__ import annotations
 
@@ -31,8 +31,6 @@ from ui.theme import (
 
 
 class ChatView(ctk.CTkFrame):
-    """Vista de Chat unificada con modos UDP, TCP Servidor y TCP Cliente."""
-
     def __init__(self, master, get_iface, on_back, is_child_window: bool = False, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self.get_iface = get_iface
@@ -64,7 +62,6 @@ class ChatView(ctk.CTkFrame):
         )
         self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-        # --- Controles ---
         ctrl = CardFrame(self)
         ctrl.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         ctrl.grid_columnconfigure(2, weight=1)
@@ -234,7 +231,6 @@ class ChatView(ctk.CTkFrame):
         )
         self.btn_bcast.grid(row=0, column=5)
 
-        # --- Métricas ---
         metrics = ctk.CTkFrame(self, fg_color="transparent")
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
@@ -248,7 +244,6 @@ class ChatView(ctk.CTkFrame):
         self.tile_last = MetricTile(metrics, "Último Paquete", "-")
         self.tile_last.grid(row=0, column=3, padx=(5, 0), sticky="ew")
 
-        # --- Pestañas ---
         self.tabs = create_tabview(self)
         self.tabs.grid(row=3, column=0, sticky="nsew")
 
@@ -346,7 +341,6 @@ class ChatView(ctk.CTkFrame):
         self._tcp_client.stop()
 
     def cleanup(self) -> None:
-        """Cierra sockets UDP/TCP activos y ventanas hijas al salir de la aplicación."""
         for win, child_view in list(self._child_windows):
             child_view.cleanup()
             try:
@@ -358,7 +352,6 @@ class ChatView(ctk.CTkFrame):
         self._stop_all_transports()
 
     def _on_open_second_window(self) -> None:
-        """Abre otra ventana independiente de Chat preconfigurada para probar de inmediato."""
         idx = len(self._child_windows) + 2
         win = ctk.CTkToplevel(self)
         win.title(f"Suite de Redes - Chat #{idx}")
@@ -385,7 +378,7 @@ class ChatView(ctk.CTkFrame):
         )
         child_view.grid(row=0, column=0, padx=16, pady=16, sticky="nsew")
 
-        # Preconfiguración inteligente según cómo esté la ventana principal
+        # Valores iniciales segun modo de la ventana principal
         parent_port = self.local_port_entry.get().strip() or "5000"
         try:
             next_port = str(min(65535, int(parent_port) + idx - 1))
@@ -475,9 +468,9 @@ class ChatView(ctk.CTkFrame):
             except queue.Empty:
                 break
             if kind == "msg":
-                self._on_incoming(payload)  # type: ignore[arg-type]
+                self._on_incoming(payload)
             elif kind == "peer":
-                cnt, note = payload  # type: ignore[misc]
+                cnt, note = payload
                 self._append_system(note)
                 if self._mode == "TCP Servidor" and self._tcp_server.is_running:
                     self.tile_status.set_value(f"Servidor ({cnt} cli.)", COLORS["success"])

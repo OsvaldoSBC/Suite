@@ -66,11 +66,7 @@ def build_subnet_targets(
     iface_mask: str,
     max_hosts: int = MAX_SCAN_HOSTS,
 ) -> tuple[list[str], bool, str]:
-    """Genera los hosts reales según la máscara de la interfaz activa.
-
-    Si la red supera `max_hosts` (ej. /16 o /8), acota al segmento /24 de `iface_ip`
-    e informa que se usó ese segmento para evitar escaneos interminables.
-    """
+    """Genera los hosts segun la mascara local (acota a /24 si supera max_hosts)."""
     iface = ipaddress.IPv4Interface(f"{iface_ip}/{iface_mask}")
     net = iface.network
     if net.num_addresses <= 2:
@@ -139,10 +135,7 @@ def run_arp_scan(
     stop_event: Optional[threading.Event] = None,
     on_progress: Optional[Callable[[int, int, Optional[ArpHostEntry], int], None]] = None,
 ) -> list[ArpHostEntry]:
-    """Escanea IPs en paralelo usando SendARP con segunda pasada opcional para Wi-Fi/dormidos.
-
-    on_progress recibe: (progreso_actual, total_en_pasada, nueva_entrada_o_None, numero_pasada).
-    """
+    """Escanea las IPs objetivo usando SendARP con segunda pasada opcional."""
     _ = timeout_budget_ms
     total = len(targets)
     if total == 0:

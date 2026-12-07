@@ -127,8 +127,7 @@ class TestArpScanner(unittest.TestCase):
 
 class TestIpCalculator(unittest.TestCase):
     def test_professor_example_190_0_0_0(self):
-        # Ejemplo principal de Direccionamiento IP - 1, 2 y 3:
-        # 190.0.0.0 -> Clase B, 255.255.0.0 -> 100 hosts == 500 subredes == /25
+        # Subnetting clase B: 190.0.0.0 con 100 hosts o 500 subredes -> /25
         for mode, val in [("hosts", 100), ("subnets", 500), ("prefix", 25)]:
             plan = calculate_subnets("190.0.0.0", mode, val)
             self.assertEqual(plan.classification.clase, "Clase B")
@@ -169,13 +168,13 @@ class TestIpCalculator(unittest.TestCase):
         self.assertEqual(c10_priv.base_prefix, 8)
 
     def test_non_standard_bases_and_vlsm(self):
-        # Subred de clase A tratada con base /16 (ejemplo 62.2.0.0/16 del video 1 y 2)
+        # Clase A publica con prefijo base /16 forzado
         p_vlsm = calculate_subnets("62.2.0.0", "prefix", 24, override_base_prefix=16)
         self.assertEqual(p_vlsm.subnet_count, 254)
         self.assertEqual(p_vlsm.hosts_per_subnet, 254)
         self.assertEqual(p_vlsm.get_subnet(2).cidr, "62.2.2.0/24")
 
-        # Privada 172.16.0.0/12 dividida en subredes /16 (ejemplo del video 2)
+        # Privada 172.16.0.0/12 dividida en subredes /16
         p_172 = calculate_subnets("172.16.0.0", "prefix", 16)
         self.assertEqual(p_172.subnet_count, 14)
         self.assertEqual(p_172.get_subnet(1).cidr, "172.17.0.0/16")

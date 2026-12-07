@@ -1,4 +1,4 @@
-"""Mini app: Ping ICMP con armado byte a byte, filtros y estadísticas en vivo."""
+"""Vista de Ping ICMP con armado de paquetes, filtros y latencia."""
 
 from __future__ import annotations
 
@@ -28,8 +28,6 @@ from ui.theme import (
 
 
 class PingView(ctk.CTkFrame):
-    """Vista de Ping ICMP (Echo Request / Echo Reply)."""
-
     def __init__(self, master, get_iface, on_back, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self.get_iface = get_iface
@@ -57,7 +55,6 @@ class PingView(ctk.CTkFrame):
         )
         self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-        # --- Controles ---
         ctrl = CardFrame(self)
         ctrl.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         ctrl.grid_columnconfigure(1, weight=1)
@@ -179,7 +176,6 @@ class PingView(ctk.CTkFrame):
         self.size_entry.insert(0, "32")
         self.size_entry.pack(side="left")
 
-        # --- Métricas ---
         metrics = ctk.CTkFrame(self, fg_color="transparent")
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
@@ -193,7 +189,6 @@ class PingView(ctk.CTkFrame):
         self.tile_ttl = MetricTile(metrics, "TTL Respuesta", "-")
         self.tile_ttl.grid(row=0, column=3, padx=(5, 0), sticky="ew")
 
-        # --- Pestañas ---
         self.tabs = create_tabview(self)
         self.tabs.grid(row=3, column=0, sticky="nsew")
 

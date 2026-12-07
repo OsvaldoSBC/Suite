@@ -1,4 +1,4 @@
-"""Menú principal con cuadrícula centrada de botones cuadrados con ícono."""
+"""Menu principal de Suite de Redes."""
 
 from __future__ import annotations
 
@@ -64,8 +64,6 @@ TILE_SIZE = 158
 
 
 class HubView(ctk.CTkFrame):
-    """Pantalla principal con botones cuadrados compactos centrados en pantalla."""
-
     def __init__(
         self,
         master,
@@ -84,7 +82,6 @@ class HubView(ctk.CTkFrame):
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(2, weight=1)
 
-        # --- Cabecera simple ---
         top = ctk.CTkFrame(self, fg_color="transparent")
         top.grid(row=0, column=0, sticky="ew", pady=(2, 10))
         top.grid_columnconfigure(0, weight=1)
@@ -104,7 +101,6 @@ class HubView(ctk.CTkFrame):
             anchor="w",
         ).grid(row=1, column=0, sticky="w", pady=(2, 0))
 
-        # --- Barra de interfaz compacta y plana ---
         net_bar = CardFrame(self)
         net_bar.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         net_bar.grid_columnconfigure(1, weight=1)
@@ -158,7 +154,7 @@ class HubView(ctk.CTkFrame):
         )
         self.net_summary.grid(row=1, column=0, columnspan=3, padx=14, pady=(2, 9), sticky="w")
 
-        # --- Escenario centrado con botones cuadrados compactos (4 x 2) ---
+        # Cuadricula 4x2 centrada
         center_stage = ctk.CTkFrame(self, fg_color="transparent")
         center_stage.grid(row=2, column=0, sticky="nsew")
         center_stage.grid_columnconfigure((0, 2), weight=1)
@@ -174,7 +170,6 @@ class HubView(ctk.CTkFrame):
             tile = self._build_square_tile(tiles_grid, app)
             tile.grid(row=r, column=c, padx=8, pady=8)
 
-        # --- Pie ---
         ctk.CTkLabel(
             self,
             text="Capas 2, 3 y 4: ARP, LLC, IP, ICMP, UDP y TCP",

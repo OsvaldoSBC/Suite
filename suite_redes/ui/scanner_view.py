@@ -25,8 +25,6 @@ from ui.theme import COLORS, FONTS, CardFrame, MetricTile, MiniAppHeader
 
 
 class ScannerView(ctk.CTkFrame):
-    """Escáner ARP del segmento local (Subred actual, Rango IP o CIDR)."""
-
     def __init__(self, master, get_iface, on_back, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self.get_iface = get_iface
@@ -50,7 +48,6 @@ class ScannerView(ctk.CTkFrame):
         )
         self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-        # --- Controles ---
         ctrl = CardFrame(self)
         ctrl.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         ctrl.grid_columnconfigure(6, weight=1)
@@ -221,7 +218,6 @@ class ScannerView(ctk.CTkFrame):
         self.notice_lbl.grid(row=2, column=0, columnspan=9, padx=14, pady=(0, 6), sticky="w")
         self.notice_lbl.grid_remove()
 
-        # --- Métricas + Progreso ---
         status_row = ctk.CTkFrame(self, fg_color="transparent")
         status_row.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         status_row.grid_columnconfigure((0, 1, 2), weight=1)
@@ -242,7 +238,6 @@ class ScannerView(ctk.CTkFrame):
         self.prog_bar.set(0)
         self.prog_bar.grid(row=1, column=0, columnspan=3, pady=(8, 0), sticky="ew")
 
-        # --- Lista de hosts + Inspector ARP ---
         split = ctk.CTkFrame(self, fg_color="transparent")
         split.grid(row=3, column=0, sticky="nsew")
         split.grid_columnconfigure(0, weight=3)

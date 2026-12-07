@@ -1,4 +1,4 @@
-"""Mini app: Scanner de Puertos TCP y UDP concurrente + tabla de puertos locales."""
+"""Vista de Scanner de Puertos TCP y UDP con tabla de puertos locales."""
 
 from __future__ import annotations
 
@@ -35,8 +35,6 @@ from ui.theme import (
 
 
 class PortScannerView(ctk.CTkFrame):
-    """Escáner de Puertos TCP / UDP concurrente con lectura de banners y netstat local."""
-
     def __init__(self, master, get_iface, on_back, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self.get_iface = get_iface
@@ -63,7 +61,6 @@ class PortScannerView(ctk.CTkFrame):
         )
         self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-        # --- Controles ---
         ctrl = CardFrame(self)
         ctrl.grid(row=1, column=0, sticky="ew", pady=(0, 8))
         ctrl.grid_columnconfigure(1, weight=1)
@@ -275,7 +272,6 @@ class PortScannerView(ctk.CTkFrame):
             command=self._refresh_table,
         ).pack(side="left")
 
-        # --- Progreso ---
         self.progress = ctk.CTkProgressBar(
             self,
             height=8,
@@ -286,7 +282,6 @@ class PortScannerView(ctk.CTkFrame):
         self.progress.set(0)
         self.progress.grid(row=2, column=0, sticky="ew", pady=(0, 8))
 
-        # --- Métricas ---
         metrics = ctk.CTkFrame(self, fg_color="transparent")
         metrics.grid(row=3, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
@@ -300,7 +295,6 @@ class PortScannerView(ctk.CTkFrame):
         self.tile_other = MetricTile(metrics, "Cerrados / Filtrados", "0 / 0")
         self.tile_other.grid(row=0, column=3, padx=(5, 0), sticky="ew")
 
-        # --- Pestañas ---
         self.tabs = create_tabview(self)
         self.tabs.grid(row=4, column=0, sticky="nsew")
 
@@ -531,7 +525,7 @@ class PortScannerView(ctk.CTkFrame):
         ]
         for r in rows:
             proto = str(r["protocol"])
-            port = int(r["port"])  # type: ignore[arg-type]
+            port = int(r["port"])
             svc = lookup_service(port, proto)
             lines.append(f"{proto:<7} {str(r['ip']):<18} {port:<9} {str(r['state']):<10} {svc}")
         set_textbox_content(self.txt_local, "\n".join(lines))

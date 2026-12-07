@@ -17,8 +17,6 @@ from ui.theme import COLORS, FONTS, CardFrame, MetricTile, MiniAppHeader
 
 
 class LlcView(ctk.CTkFrame):
-    """Decodificador de tramas MAC + LLC (DSAP, SSAP, Control I/S/U)."""
-
     def __init__(self, master, get_iface, on_back, **kwargs):
         super().__init__(master, fg_color="transparent", **kwargs)
         self.get_iface = get_iface
@@ -37,7 +35,6 @@ class LlcView(ctk.CTkFrame):
         )
         self.header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
 
-        # --- Entrada y ejemplos ---
         ctrl = CardFrame(self)
         ctrl.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         ctrl.grid_columnconfigure(1, weight=1)
@@ -136,7 +133,6 @@ class LlcView(ctk.CTkFrame):
         )
         self.hex_input.grid(row=1, column=0, columnspan=2, padx=14, pady=(0, 10), sticky="ew")
 
-        # --- Métricas ---
         metrics = ctk.CTkFrame(self, fg_color="transparent")
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2), weight=1)
@@ -155,7 +151,6 @@ class LlcView(ctk.CTkFrame):
         self.tile_ctrl = MetricTile(metrics, "Control (I / S / U)", "-", COLORS["primary"])
         self.tile_ctrl.grid(row=1, column=2, padx=(5, 0), sticky="ew")
 
-        # --- Reporte completo ---
         out_card = CardFrame(self)
         out_card.grid(row=3, column=0, sticky="nsew")
         out_card.grid_columnconfigure(0, weight=1)

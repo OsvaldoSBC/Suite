@@ -1,13 +1,4 @@
-"""Calculadora de Direccionamiento IPv4 (Clasificación, Subnetting y Supernetting).
-
-Soporta:
-- Clasificación completa de IPv4: Tipo de red (Pública, Privada, Loopback, Multicast,
-  Reservada), Clase (A–E), máscara por defecto, red base y bits del primer octeto.
-- Regla clásica (2^n - 2 para subredes y hosts, 192.168.0.0/16 como privada /16)
-  y modo CIDR estándar (2^n, /31 y /32).
-- Subnetting (prefijo > base), Red única (prefijo == base) y Supernetting (prefijo < base).
-- Cálculo O(1) de cualquier subred y lista de hosts para soportar redes grandes sin bloqueo.
-"""
+"""Calculadora IPv4 para clasificacion, subnetting y supernetting."""
 
 from __future__ import annotations
 
@@ -39,7 +30,6 @@ class IpClassification:
 
     @property
     def categoria(self) -> str:
-        """Alias compatible con código/pruebas existentes."""
         return self.tipo_red
 
 
