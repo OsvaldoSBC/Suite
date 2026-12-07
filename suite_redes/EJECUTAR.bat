@@ -96,7 +96,7 @@ exit /b 0
 :no_python_error
 echo.
 echo [ERROR] No se pudo instalar Python automaticamente.
-echo Verifica tu conexion a internet o revisa LEEME_COMANDOS.txt.
+echo Verifica tu conexion a internet o revisa LEEME.txt.
 pause
 exit /b 1
 

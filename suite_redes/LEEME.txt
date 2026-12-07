@@ -1,0 +1,42 @@
+Suite de Redes
+
+Herramientas de red en Python (Calculadora IP, LLC, ARP, Scanner ARP, Ping, Tracert, Chat UDP/TCP y Scanner de puertos).
+
+Que se necesita:
+- Windows 10 u 11
+- Python 3.10 o superior con Tkinter
+- Paquete customtkinter (viene en requirements.txt)
+- Internet solo la primera vez si falta instalar Python o customtkinter
+- No necesita Npcap ni abrir como administrador
+
+Como verificar si ya lo tienes (en CMD o PowerShell):
+- Ver si esta instalado Python y que version tienes:
+  python --version
+  (o tambien: py --version)
+
+- Ver si tienes Tkinter:
+  python -m tkinter
+  (si abre una ventanita de prueba, ya esta instalado)
+
+- Ver si esta instalado customtkinter:
+  python -c "import customtkinter"
+  (si no marca error, ya esta listo)
+
+Como ejecutarlo:
+Opcion 1:
+Abrir EJECUTAR.bat con doble clic. Revisa si hay Python, crea la carpeta .venv, instala customtkinter y abre la ventana.
+
+Opcion 2 (comandos manuales dentro de suite_redes):
+1. Si no tienes Python:
+winget install --id Python.Python.3.13 --exact
+
+2. Crear entorno e instalar dependencias (solo la primera vez):
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+3. Iniciar la aplicacion:
+.venv\Scripts\python.exe main.py
+
+Notas:
+- Si copias el proyecto a otra PC, no hace falta copiar la carpeta .venv (EJECUTAR.bat la vuelve a crear).
+- Para correr las pruebas: .venv\Scripts\python.exe -m unittest discover -s tests
