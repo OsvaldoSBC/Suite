@@ -1,7 +1,7 @@
-"""Lógica del Protocolo ARP.
+"""Modulo del protocolo ARP.
 
-Construye byte a byte la trama Ethernet + ARP de 60 bytes para la Solicitud ARP
-y valida/decodifica la Respuesta ARP aplicando los 5 filtros de recepción.
+Construye la trama Ethernet + ARP de 60 bytes para solicitud ARP
+y valida la respuesta aplicando los 5 filtros de recepcion.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ class ArpResolutionResult:
 
 
 def build_arp_request_frame(src_mac: bytes, src_ip: bytes, target_ip: bytes) -> bytes:
-    """Construye la trama Solicitud ARP de 60 bytes exactamente byte a byte."""
+    """Construye la trama de solicitud ARP de 60 bytes."""
     frame = bytearray(MIN_ETH_FRAME_LEN)
     # Encabezado MAC (bytes 0..13)
     frame[0:6] = MAC_BROADCAST
@@ -105,7 +105,7 @@ def filter_arp_reply(
     expected_local_ip: bytes,
     expected_target_ip: bytes,
 ) -> list[ArpFilterCheck]:
-    """Aplica los 5 filtros ARP vistos en clase sobre una trama recibida."""
+    """Aplica los 5 filtros ARP sobre una trama recibida."""
     if len(frame) < 42:
         return [
             ArpFilterCheck("Longitud mínima ARP (>=42 bytes)", ">= 42", str(len(frame)), False)
@@ -152,7 +152,7 @@ def filter_arp_reply(
 
 
 def format_hex_dump(frame: bytes) -> str:
-    """Formatea una trama en volcado Hex + ASCII estilo Wireshark / libro del curso."""
+    """Formatea una trama en volcado Hex + ASCII."""
     lines: list[str] = []
     for offset in range(0, len(frame), 16):
         chunk = frame[offset : offset + 16]

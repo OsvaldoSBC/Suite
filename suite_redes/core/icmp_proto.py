@@ -33,16 +33,16 @@ DEFAULT_PING_PAYLOAD = b"SuiteRedes-ICMP-Echo-Data-32B!!"[:32]
 IP_STATUS_MESSAGES: dict[int, tuple[str, str]] = {
     0: ("Echo Reply (OK)", "Respuesta ICMP exitosa"),
     11001: ("Buffer demasiado pequeño", "IP_BUF_TOO_SMALL"),
-    11002: ("Red inalcanzable", "ICMP Type 3 Code 0 — Net Unreachable"),
-    11003: ("Host inalcanzable", "ICMP Type 3 Code 1 — Host Unreachable"),
-    11004: ("Protocolo inalcanzable", "ICMP Type 3 Code 2 — Protocol Unreachable"),
-    11005: ("Puerto inalcanzable", "ICMP Type 3 Code 3 — Port Unreachable"),
+    11002: ("Red inalcanzable", "ICMP Type 3 Code 0 - Net Unreachable"),
+    11003: ("Host inalcanzable", "ICMP Type 3 Code 1 - Host Unreachable"),
+    11004: ("Protocolo inalcanzable", "ICMP Type 3 Code 2 - Protocol Unreachable"),
+    11005: ("Puerto inalcanzable", "ICMP Type 3 Code 3 - Port Unreachable"),
     11007: ("Opción IP inválida", "IP_BAD_OPTION"),
     11010: ("Tiempo de espera agotado", "Request Timed Out"),
     11011: ("Ruta inválida", "IP_BAD_ROUTE"),
-    11013: ("TTL expirado en tránsito", "ICMP Type 11 Code 0 — Time Exceeded"),
-    11014: ("TTL expirado en reensamblado", "ICMP Type 11 Code 1 — Fragment Reassembly"),
-    11015: ("Error de parámetro IP", "ICMP Type 12 — Parameter Problem"),
+    11013: ("TTL expirado en tránsito", "ICMP Type 11 Code 0 - Time Exceeded"),
+    11014: ("TTL expirado en reensamblado", "ICMP Type 11 Code 1 - Fragment Reassembly"),
+    11015: ("Error de parámetro IP", "ICMP Type 12 - Parameter Problem"),
     11018: ("Destino inválido", "IP_BAD_DESTINATION"),
     11050: ("Fallo general ICMP", "IP_GENERAL_FAILURE"),
 }
@@ -379,7 +379,7 @@ def describe_ipv4_icmp_fields(ip_packet: bytes) -> list[tuple[str, str, str]]:
 def estimate_os_from_ttl(ttl: Optional[int]) -> str:
     """Estima la familia de sistema operativo según el TTL observado en la respuesta."""
     if ttl is None or ttl <= 0:
-        return "—"
+        return "-"
     if ttl <= 64:
         return "Linux / macOS / Android (base ~64)"
     if ttl <= 128:
@@ -427,7 +427,7 @@ class IcmpSession:
 
         icmp_req = build_icmp_echo_request(ident, seq, payload)
         req_packet = build_ipv4_packet(
-            src_ip if src_ip and src_ip != "—" else "0.0.0.0",
+            src_ip if src_ip and src_ip not in ("-", "—") else "0.0.0.0",
             target_ip,
             IP_PROTO_ICMP,
             sent_ttl,
@@ -490,7 +490,7 @@ class IcmpSession:
 
         reply_packet: Optional[bytes] = None
         filters: list[IcmpFilterCheck] = []
-        dst_back = src_ip if src_ip and src_ip != "—" else "0.0.0.0"
+        dst_back = src_ip if src_ip and src_ip not in ("-", "—") else "0.0.0.0"
 
         if status_code == 0 and responder_ip:
             echo_data = payload

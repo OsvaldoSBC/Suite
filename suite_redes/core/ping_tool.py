@@ -125,24 +125,23 @@ def format_ping_report(
     results: list[IcmpProbeResult],
     stats: PingStats,
 ) -> str:
-    """Genera un reporte completo de la sesión Ping para exportar a .txt."""
+    """Genera el reporte de Ping en texto simple."""
     lines = [
-        f"REPORTE PING ICMP — {target_input} ({target_ip})",
-        "=" * 74,
+        f"Ping ICMP - {target_input} ({target_ip})",
         f"Enviados: {stats.sent} | Recibidos: {stats.received} | Perdidos: {stats.lost} ({stats.loss_pct:.1f}%)",
     ]
     if stats.min_ms is not None and stats.avg_ms is not None and stats.max_ms is not None:
         lines.append(
-            f"RTT (ms): Mínimo={stats.min_ms:.2f} | Promedio={stats.avg_ms:.2f} | Máximo={stats.max_ms:.2f}"
+            f"RTT (ms): min={stats.min_ms:.2f} | prom={stats.avg_ms:.2f} | max={stats.max_ms:.2f}"
         )
     if stats.last_ttl is not None:
-        lines.append(f"TTL de respuesta: {stats.last_ttl} -> {estimate_os_from_ttl(stats.last_ttl)}")
-    lines.extend(["", "DETALLE POR PAQUETE", "-" * 74])
+        lines.append(f"TTL de respuesta: {stats.last_ttl} ({estimate_os_from_ttl(stats.last_ttl)})")
+    lines.extend(["", "Detalle por paquete:"])
 
     for r in results:
-        rtt_txt = f"{r.rtt_ms:.2f} ms" if r.rtt_ms is not None else "—"
-        ttl_txt = str(r.reply_ttl) if r.reply_ttl is not None else "—"
-        resp_txt = r.responder_ip or "—"
+        rtt_txt = f"{r.rtt_ms:.2f} ms" if r.rtt_ms is not None else "-"
+        ttl_txt = str(r.reply_ttl) if r.reply_ttl is not None else "-"
+        resp_txt = r.responder_ip or "-"
         lines.append(
             f"Seq={r.sequence:<3} | Resp={resp_txt:<15} | Bytes={r.payload_size:<4} | "
             f"Tiempo={rtt_txt:<9} | TTL={ttl_txt:<3} | {r.status_label}"
@@ -150,10 +149,10 @@ def format_ping_report(
 
     if results:
         last = results[-1]
-        lines.extend(["", "ÚLTIMO ECHO REQUEST (IPv4 + ICMP)", "-" * 74, format_hex_dump(last.request_packet)])
+        lines.extend(["", "Ultimo Echo Request (IPv4 + ICMP):", format_hex_dump(last.request_packet)])
         if last.reply_packet:
-            lines.extend(["", "ÚLTIMA RESPUESTA (IPv4 + ICMP)", "-" * 74, format_hex_dump(last.reply_packet)])
-            lines.extend(["", "CAMPOS BYTE A BYTE DE LA RESPUESTA", "-" * 74])
+            lines.extend(["", "Ultima respuesta (IPv4 + ICMP):", format_hex_dump(last.reply_packet)])
+            lines.extend(["", "Campos byte a byte de la respuesta:"])
             for rng, name, val in describe_ipv4_icmp_fields(last.reply_packet):
                 lines.append(f"Bytes {rng:<7} | {name:<28} | {val}")
-    return "\n".join(lines)
+    return "\n".join(lines) + "\n"

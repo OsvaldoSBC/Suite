@@ -183,7 +183,7 @@ class UdpChatNode:
         self._sock = sock
         self._bind_ip = bind_ip
         self._local_port = bound_port
-        self._local_display_ip = local_display_ip if local_display_ip != "—" else "127.0.0.1"
+        self._local_display_ip = local_display_ip if local_display_ip not in ("", "-", "—") else "127.0.0.1"
         self._stop_event.clear()
 
         def _recv_loop() -> None:

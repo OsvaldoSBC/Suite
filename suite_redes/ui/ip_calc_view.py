@@ -1,4 +1,4 @@
-"""Mini app: Calculadora IP con diseño plano, cálido y sobrio."""
+"""Vista de Calculadora IP."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ class IpCalcView(ctk.CTkFrame):
 
         self.preview_lbl = ctk.CTkLabel(
             ctrl,
-            text="Clase B  •  Pública  •  Base: 255.255.0.0 (/16)",
+            text="Clase B | Pública | Base: 255.255.0.0 (/16)",
             font=FONTS["mono_sm"],
             text_color=COLORS["text_dim"],
             fg_color=COLORS["bg_inset"],
@@ -86,7 +86,7 @@ class IpCalcView(ctk.CTkFrame):
 
         self.cls_summary_lbl = ctk.CTkLabel(
             cls_box,
-            text="Tipo de red: —   •   Clase: —   •   Base: —",
+            text="Tipo de red: - | Clase: - | Base: -",
             font=FONTS["small_bold"],
             text_color=COLORS["text"],
             anchor="w",
@@ -96,7 +96,7 @@ class IpCalcView(ctk.CTkFrame):
 
         self.cls_detail_lbl = ctk.CTkLabel(
             cls_box,
-            text="IP binaria: —",
+            text="IP binaria: -",
             font=FONTS["mono_sm"],
             text_color=COLORS["text_dim"],
             anchor="w",
@@ -187,18 +187,18 @@ class IpCalcView(ctk.CTkFrame):
         res_row.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         res_row.grid_columnconfigure((0, 1, 2, 3), weight=1)
 
-        self.tile_clase = MetricTile(res_row, "Clase / Tipo de red", "—")
+        self.tile_clase = MetricTile(res_row, "Clase / Tipo de red", "-")
         self.tile_clase.grid(row=0, column=0, padx=(0, 5), sticky="ew")
-        self.tile_subredes = MetricTile(res_row, "Subredes", "—", COLORS["primary"])
+        self.tile_subredes = MetricTile(res_row, "Subredes", "-", COLORS["primary"])
         self.tile_subredes.grid(row=0, column=1, padx=5, sticky="ew")
-        self.tile_hosts = MetricTile(res_row, "Hosts / Subred", "—", COLORS["primary"])
+        self.tile_hosts = MetricTile(res_row, "Hosts / Subred", "-", COLORS["primary"])
         self.tile_hosts.grid(row=0, column=2, padx=5, sticky="ew")
-        self.tile_mask = MetricTile(res_row, "M. Subred / Prefijo", "—")
+        self.tile_mask = MetricTile(res_row, "M. Subred / Prefijo", "-")
         self.tile_mask.grid(row=0, column=3, padx=(5, 0), sticky="ew")
 
         self.bin_lbl = ctk.CTkLabel(
             res_row,
-            text="Máscara binaria: —",
+            text="Máscara binaria: -",
             font=FONTS["mono_sm"],
             text_color=COLORS["text_dim"],
             anchor="w",
@@ -284,7 +284,7 @@ class IpCalcView(ctk.CTkFrame):
         host_nav.grid(row=2, column=0, padx=10, pady=(0, 8), sticky="ew")
         self.host_prev_btn = self._nav_btn(host_nav, "◀ Ant.", lambda: self._page_hosts(-1))
         self.host_prev_btn.pack(side="left")
-        self.host_page_lbl = ctk.CTkLabel(host_nav, text="—", font=FONTS["small"], text_color=COLORS["text_dim"])
+        self.host_page_lbl = ctk.CTkLabel(host_nav, text="-", font=FONTS["small"], text_color=COLORS["text_dim"])
         self.host_page_lbl.pack(side="left", padx=10)
         self.host_next_btn = self._nav_btn(host_nav, "Sig. ▶", lambda: self._page_hosts(1))
         self.host_next_btn.pack(side="right")
@@ -377,25 +377,25 @@ class IpCalcView(ctk.CTkFrame):
 
             if cls.subnettable:
                 self.preview_lbl.configure(
-                    text=f"{cls.clase}  •  {cls.tipo_red}  •  Base: {base_txt}",
+                    text=f"{cls.clase} | {cls.tipo_red} | Base: {base_txt}",
                     text_color=COLORS["text_dim"],
                 )
             else:
                 self.preview_lbl.configure(
-                    text=f"{cls.clase}  •  {cls.tipo_red}  •  No subnettable",
+                    text=f"{cls.clase} | {cls.tipo_red} | No subnettable",
                     text_color=COLORS["warning"],
                 )
 
             self.cls_summary_lbl.configure(
                 text=(
-                    f"Tipo de red: {cls.tipo_red}   •   {cls.clase} · {cls.first_octet_rule}"
-                    f"   •   Base: {base_txt}   •   Red base: {active_base}"
+                    f"Tipo de red: {cls.tipo_red} | {cls.clase} ({cls.first_octet_rule})"
+                    f" | Base: {base_txt} | Red base: {active_base}"
                 ),
                 text_color=COLORS["text"],
             )
             detail = f"IP binaria: {cls.ip_bin}"
             if cls.note:
-                detail += f"   •   {cls.note}"
+                detail += f" | {cls.note}"
             self.cls_detail_lbl.configure(text=detail, text_color=COLORS["text_dim"])
         except Exception:
             self.preview_lbl.configure(text="IP o prefijo base inválido", text_color=COLORS["text_muted"])
@@ -403,7 +403,7 @@ class IpCalcView(ctk.CTkFrame):
                 text="Ingresa una dirección IPv4 válida (ej. 192.168.1.0 o 190.0.0.0/16).",
                 text_color=COLORS["text_muted"],
             )
-            self.cls_detail_lbl.configure(text="IP binaria: —", text_color=COLORS["text_muted"])
+            self.cls_detail_lbl.configure(text="IP binaria: -", text_color=COLORS["text_muted"])
 
     def _on_calculate(self) -> None:
         try:
@@ -447,7 +447,7 @@ class IpCalcView(ctk.CTkFrame):
         self._host_page = 0
 
         tipo_short = plan.classification.tipo_red.split(" (")[0]
-        clase_txt = f"{plan.classification.clase} · {tipo_short}"
+        clase_txt = f"{plan.classification.clase} - {tipo_short}"
         if plan.base_prefix != plan.classification.base_prefix:
             clase_txt = f"{clase_txt} (/{plan.base_prefix})"
         self.tile_clase.set_value(clase_txt)
@@ -479,7 +479,7 @@ class IpCalcView(ctk.CTkFrame):
             op_txt = f"Subnetting (/{plan.base_prefix} → /{plan.new_prefix}, +{plan.subnet_bits} bits)"
             self._selected_subnet_idx = 1 if plan.subnet_count >= 1 else None
 
-        self.bin_lbl.configure(text=f"{op_txt}   •   Máscara binaria: {plan.subnet_mask_bin}")
+        self.bin_lbl.configure(text=f"{op_txt} | Máscara binaria: {plan.subnet_mask_bin}")
 
         self._render_subnets_page()
         if self._selected_subnet_idx is not None:
@@ -505,8 +505,8 @@ class IpCalcView(ctk.CTkFrame):
             ctk.CTkButton(
                 self.sub_list,
                 text=(
-                    f"★ Superred completa: {summary.cidr}  "
-                    f"({summary.host_count:,} hosts · Bcast: {summary.broadcast_ip})"
+                    f"Superred completa: {summary.cidr}  "
+                    f"({summary.host_count:,} hosts | Bcast: {summary.broadcast_ip})"
                 ),
                 font=FONTS["mono_sm"],
                 anchor="w",

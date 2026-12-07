@@ -56,7 +56,7 @@ MINI_APPS = [
         "key": "port_scanner",
         "icon": "⛨",
         "title": "Scanner Puertos",
-        "hint": "TCP · UDP · Local",
+        "hint": "TCP / UDP / Local",
     },
 ]
 
@@ -174,10 +174,10 @@ class HubView(ctk.CTkFrame):
             tile = self._build_square_tile(tiles_grid, app)
             tile.grid(row=r, column=c, padx=8, pady=8)
 
-        # --- Pie discreto ---
+        # --- Pie ---
         ctk.CTkLabel(
             self,
-            text="8 herramientas activas  ·  Capas 2, 3 y 4 (ARP, LLC, IP, ICMP, UDP y TCP)",
+            text="Capas 2, 3 y 4: ARP, LLC, IP, ICMP, UDP y TCP",
             font=FONTS["small"],
             text_color=COLORS["text_muted"],
             anchor="center",

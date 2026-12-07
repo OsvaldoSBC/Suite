@@ -1,32 +1,31 @@
-"""Sistema de diseño plano, cálido y sobrio para Suite de Redes."""
+"""Colores, fuentes y widgets base de la aplicacion."""
 
 from __future__ import annotations
 
 import customtkinter as ctk
 
 
-# Paleta plana cálida y sobria (papel crema + arena + terracota mate)
 COLORS = {
-    "bg_app": "#F3EDE4",         # Fondo general crema cálido
-    "bg_card": "#FAF7F2",        # Superficie de tarjetas plana
-    "bg_card_hover": "#EBE3D8",  # Hover sutil uniforme
-    "bg_inset": "#EAE2D7",       # Inputs, listas y áreas de texto
-    "border": "#DDD4C8",         # Borde único discreto (sin colores llamativos)
-    "primary": "#7A3E3E",        # Terracota / vino mate para acción principal
+    "bg_app": "#F3EDE4",
+    "bg_card": "#FAF7F2",
+    "bg_card_hover": "#EBE3D8",
+    "bg_inset": "#EAE2D7",
+    "border": "#DDD4C8",
+    "primary": "#7A3E3E",
     "primary_hover": "#633131",
-    "secondary": "#E2D9CE",      # Botones secundarios sólidos
+    "secondary": "#E2D9CE",
     "secondary_hover": "#D5C9BB",
-    "accent": "#7A3E3E",         # Un solo acento cálido en toda la app
-    "accent_soft": "#EFE4E1",    # Fondo suave del mismo tono cálido
+    "accent": "#7A3E3E",
+    "accent_soft": "#EFE4E1",
     "success": "#2D6A4F",
     "success_bg": "#E4EFE9",
     "warning": "#8A5A19",
     "warning_bg": "#F3E9D8",
     "danger": "#9B3434",
     "danger_bg": "#F2E2E2",
-    "text": "#28231F",           # Carbón cálido
-    "text_dim": "#5C534B",       # Texto secundario
-    "text_muted": "#8A7F75",     # Texto discreto
+    "text": "#28231F",
+    "text_dim": "#5C534B",
+    "text_muted": "#8A7F75",
     "white": "#FFFFFF",
 }
 
@@ -50,7 +49,7 @@ def setup_appearance() -> None:
 
 
 class CardFrame(ctk.CTkFrame):
-    """Contenedor plano con borde sutil uniforme."""
+    """Contenedor con borde para tarjetas."""
 
     def __init__(self, master, **kwargs):
         kwargs.setdefault("fg_color", COLORS["bg_card"])
@@ -61,9 +60,9 @@ class CardFrame(ctk.CTkFrame):
 
 
 class MetricTile(ctk.CTkFrame):
-    """Bloque plano y limpio para mostrar un dato clave sin adornos."""
+    """Bloque simple para mostrar un valor de resumen."""
 
-    def __init__(self, master, label: str, value: str = "—", accent: str | None = None, **kwargs):
+    def __init__(self, master, label: str, value: str = "-", accent: str | None = None, **kwargs):
         super().__init__(
             master,
             fg_color=COLORS["bg_inset"],
@@ -97,7 +96,7 @@ class MetricTile(ctk.CTkFrame):
 
 
 class MiniAppHeader(ctk.CTkFrame):
-    """Encabezado plano unificado para cada mini app con botón de regreso."""
+    """Barra superior de cada herramienta con boton de regreso."""
 
     def __init__(self, master, title: str, subtitle: str, badge_text: str, on_back, back_text: str = "← Menú", **kwargs):
         super().__init__(
@@ -157,7 +156,7 @@ class MiniAppHeader(ctk.CTkFrame):
 
 
 def create_tabview(master) -> ctk.CTkTabview:
-    """Crea un CTkTabview con la paleta plana y cálida unificada."""
+    """Crea un CTkTabview con los colores del tema."""
     return ctk.CTkTabview(
         master,
         fg_color=COLORS["bg_card"],

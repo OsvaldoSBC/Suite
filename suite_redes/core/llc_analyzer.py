@@ -19,7 +19,7 @@ import re
 from typing import Optional
 
 
-# Tabla de SAPs IEEE 802.2 (basada en Cap. III del curso)
+# Tabla de SAPs IEEE 802.2
 SAP_TABLE: dict[int, str] = {
     0x00: "Null LSAP",
     0x02: "Individual LLC Sublayer Management",
@@ -94,7 +94,7 @@ UNNUMBERED_RESPONSES: dict[int, tuple[str, str]] = {
     0x07: ("RIM", "Request Initialization Mode"),
 }
 
-# Tramas reales del Apéndice III vistas en el video LLC y HDLC - 2 para probar directo
+# Tramas de ejemplo para pruebas rápidas
 SAMPLE_FRAMES: dict[str, str] = {
     "Trama 1 (UI / NetBIOS)": (
         "00 00 e8 15 bb 75 00 20 18 66 c6 02 00 2f f0 f0 "
@@ -178,7 +178,7 @@ def parse_hex_frame(text: str) -> bytes:
 
 
 def parse_frames_batch(text: str) -> list[tuple[str, bytes]]:
-    """Extrae una o múltiples tramas de un archivo estilo Apéndice III (`Trama N` + hex)."""
+    """Extrae una o multiples tramas de texto con etiqueta y bytes en hex."""
     lines = text.splitlines()
     blocks: list[tuple[str, list[str]]] = []
     current_name = "Trama 1"
@@ -225,7 +225,7 @@ def _lookup_sap(byte_val: int) -> str:
 
 
 def analyze_llc_frame(raw: bytes, name: str = "Trama") -> LlcAnalysisResult:
-    """Analiza una trama Ethernet/802.3 + LLC siguiendo las reglas exactas del curso."""
+    """Analiza una trama Ethernet/802.3 + LLC."""
     if len(raw) < 14:
         raise ValueError("La trama debe tener mínimo 14 bytes (encabezado MAC).")
 
@@ -341,7 +341,7 @@ def analyze_llc_frame(raw: bytes, name: str = "Trama") -> LlcAnalysisResult:
             is_response=is_resp,
             control_bytes=bytes([b16, b17]),
             frame_type="Supervisión (S)",
-            control_summary=f"Supervisión: {mnemonic}, N(R)={nr} — {desc} | P/F = {pf_txt}",
+            control_summary=f"Supervisión: {mnemonic}, N(R)={nr} ({desc}) | P/F = {pf_txt}",
             nr=nr,
             pf_bit=pf,
             pf_label=pf_txt,
@@ -390,9 +390,9 @@ def analyze_llc_frame(raw: bytes, name: str = "Trama") -> LlcAnalysisResult:
 
 
 def format_llc_report(res: LlcAnalysisResult) -> str:
-    """Genera reporte legible con el formato exacto mostrado en la clase."""
+    """Genera reporte en texto simple del analisis LLC."""
     lines = [
-        f"=== {res.name} ===",
+        f"{res.name}:",
         "Encabezado MAC:",
         f"  Dirección Destino (DD): {res.mac_dst}",
         f"  Dirección Fuente  (DF): {res.mac_src}",
@@ -406,8 +406,8 @@ def format_llc_report(res: LlcAnalysisResult) -> str:
         [
             f"  Longitud: {res.len_or_type} bytes (0x{res.len_or_type:04X})",
             "Encabezado LLC:",
-            f"  DSAP (0x{res.dsap_byte:02X}): {res.dsap_protocol} — {res.dsap_ig}",
-            f"  SSAP (0x{res.ssap_byte:02X}): {res.ssap_protocol} — {res.ssap_cr}",
+            f"  DSAP (0x{res.dsap_byte:02X}): {res.dsap_protocol} - {res.dsap_ig}",
+            f"  SSAP (0x{res.ssap_byte:02X}): {res.ssap_protocol} - {res.ssap_cr}",
             f"  Tipo de trama: {res.frame_type}",
             f"  Control: {res.control_summary}",
             "",

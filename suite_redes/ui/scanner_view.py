@@ -1,4 +1,4 @@
-"""Mini app: Scanner ARP resistente con diseño plano, cálido y sobrio."""
+"""Vista del Scanner ARP."""
 
 from __future__ import annotations
 
@@ -333,7 +333,7 @@ class ScannerView(ctk.CTkFrame):
         if not messages:
             self.notice_lbl.grid_remove()
             return
-        self.notice_lbl.configure(text=" • ".join(messages))
+        self.notice_lbl.configure(text=" | ".join(messages))
         self.notice_lbl.grid()
 
     def _set_detail(self, text: str) -> None:
@@ -398,7 +398,7 @@ class ScannerView(ctk.CTkFrame):
                 targets=targets,
                 src_ip=iface.ip,
                 src_mac=iface.mac,
-                gateway_ip="" if iface.gateway == "—" else iface.gateway,
+                gateway_ip="" if iface.gateway in ("", "-", "—") else iface.gateway,
                 retry_missed=retry_missed,
                 resolve_names=resolve_names,
                 stop_event=self._stop_event,
@@ -434,7 +434,7 @@ class ScannerView(ctk.CTkFrame):
         self.tile_pass.set_value("Detenido" if stopped else "Completado", COLORS["success"] if not stopped else COLORS["warning"])
 
     def _add_host_row(self, idx: int, entry: ArpHostEntry) -> None:
-        extra = f"{entry.hostname} · {entry.note}" if entry.hostname else entry.note
+        extra = f"{entry.hostname} | {entry.note}" if entry.hostname else entry.note
         line = f"{idx:<4} {entry.ip:<17} {entry.mac:<19} {entry.elapsed_ms:>5.1f} ms  {extra}"
         btn = ctk.CTkButton(
             self.host_list,

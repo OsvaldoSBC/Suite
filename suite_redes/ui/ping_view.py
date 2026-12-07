@@ -77,7 +77,7 @@ class PingView(ctk.CTkFrame):
             corner_radius=6,
         )
         self.target_entry.grid(row=0, column=1, padx=6, pady=(10, 4), sticky="ew")
-        default_target = iface.gateway if (iface and iface.gateway != "—") else "8.8.8.8"
+        default_target = iface.gateway if (iface and iface.gateway not in ("", "-", "—")) else "8.8.8.8"
         self.target_entry.insert(0, default_target)
         self.target_entry.bind("<Return>", lambda _e: self._on_start())
 
@@ -184,13 +184,13 @@ class PingView(ctk.CTkFrame):
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
 
-        self.tile_ip = MetricTile(metrics, "IP Resuelta", "—")
+        self.tile_ip = MetricTile(metrics, "IP Resuelta", "-")
         self.tile_ip.grid(row=0, column=0, padx=(0, 5), sticky="ew")
         self.tile_loss = MetricTile(metrics, "Enviados / Recibidos", "0 / 0")
         self.tile_loss.grid(row=0, column=1, padx=5, sticky="ew")
-        self.tile_rtt = MetricTile(metrics, "RTT (Mín / Prom / Máx)", "—", COLORS["primary"])
+        self.tile_rtt = MetricTile(metrics, "RTT (Mín / Prom / Máx)", "-", COLORS["primary"])
         self.tile_rtt.grid(row=0, column=2, padx=5, sticky="ew")
-        self.tile_ttl = MetricTile(metrics, "TTL Respuesta", "—")
+        self.tile_ttl = MetricTile(metrics, "TTL Respuesta", "-")
         self.tile_ttl.grid(row=0, column=3, padx=(5, 0), sticky="ew")
 
         # --- Pestañas ---
@@ -267,8 +267,7 @@ class PingView(ctk.CTkFrame):
         self._results = []
         self._stats = None
         self._live_lines = [
-            f"Haciendo ping a {target} con {payload_size} bytes de datos (TTL inicial={ttl}):",
-            "-" * 78,
+            f"Ping a {target} con {payload_size} bytes de datos (TTL={ttl}):",
         ]
         set_textbox_content(self.txt_live, "\n".join(self._live_lines))
         set_textbox_content(self.txt_hex, "Enviando sondas ICMP...")
@@ -278,8 +277,8 @@ class PingView(ctk.CTkFrame):
         self.stop_btn.configure(state="normal")
         self.tile_ip.set_value("Resolviendo...", COLORS["warning"])
         self.tile_loss.set_value("0 / 0")
-        self.tile_rtt.set_value("—")
-        self.tile_ttl.set_value("—")
+        self.tile_rtt.set_value("-")
+        self.tile_ttl.set_value("-")
 
         stop_ev = self._stop_event
 
@@ -335,26 +334,24 @@ class PingView(ctk.CTkFrame):
 
     def _render_packet_details(self, res: IcmpProbeResult) -> None:
         hex_parts = [
-            f"ICMP ECHO REQUEST (Seq={res.sequence}, ID=0x{res.identifier:04x}, TTL={res.sent_ttl})",
-            "-" * 74,
+            f"ICMP Echo Request (Seq={res.sequence}, ID=0x{res.identifier:04x}, TTL={res.sent_ttl})",
             format_hex_dump(res.request_packet),
         ]
         if res.reply_packet:
             hex_parts.extend(
                 [
                     "",
-                    f"RESPUESTA ICMP RECIBIDA (Desde {res.responder_ip}, Estado: {res.status_label})",
-                    "-" * 74,
+                    f"Respuesta ICMP recibida (Desde {res.responder_ip}, {res.status_label})",
                     format_hex_dump(res.reply_packet),
                 ]
             )
         set_textbox_content(self.txt_hex, "\n".join(hex_parts))
 
-        field_lines = [f"CAMPOS BYTE A BYTE — SOLICITUD ICMP (Seq={res.sequence})", "-" * 74]
+        field_lines = [f"Campos por byte - Solicitud ICMP (Seq={res.sequence})"]
         for rng, name, val in describe_ipv4_icmp_fields(res.request_packet):
             field_lines.append(f"Bytes {rng:<7} | {name:<28} | {val}")
         if res.reply_packet:
-            field_lines.extend(["", "CAMPOS BYTE A BYTE — RESPUESTA ICMP", "-" * 74])
+            field_lines.extend(["", "Campos por byte - Respuesta ICMP"])
             for rng, name, val in describe_ipv4_icmp_fields(res.reply_packet):
                 field_lines.append(f"Bytes {rng:<7} | {name:<28} | {val}")
         set_textbox_content(self.txt_fields, "\n".join(field_lines))

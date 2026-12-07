@@ -1,4 +1,4 @@
-"""Mini app: Analizador de Tramas LLC con diseño plano, cálido y sobrio."""
+"""Vista del Analizador de Tramas LLC."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ class LlcView(ctk.CTkFrame):
 
         self.batch_menu = ctk.CTkOptionMenu(
             top_bar,
-            values=["Lote: —"],
+            values=["Lote: -"],
             command=self._on_pick_batch_item,
             fg_color=COLORS["bg_inset"],
             button_color=COLORS["secondary"],
@@ -141,18 +141,18 @@ class LlcView(ctk.CTkFrame):
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2), weight=1)
 
-        self.tile_dd = MetricTile(metrics, "MAC Destino (DD)", "—")
+        self.tile_dd = MetricTile(metrics, "MAC Destino (DD)", "-")
         self.tile_dd.grid(row=0, column=0, padx=(0, 5), pady=(0, 5), sticky="ew")
-        self.tile_df = MetricTile(metrics, "MAC Fuente (DF)", "—")
+        self.tile_df = MetricTile(metrics, "MAC Fuente (DF)", "-")
         self.tile_df.grid(row=0, column=1, padx=5, pady=(0, 5), sticky="ew")
-        self.tile_len = MetricTile(metrics, "Longitud / EtherType", "—")
+        self.tile_len = MetricTile(metrics, "Longitud / EtherType", "-")
         self.tile_len.grid(row=0, column=2, padx=(5, 0), pady=(0, 5), sticky="ew")
 
-        self.tile_dsap = MetricTile(metrics, "DSAP (Protocolo / I-G)", "—")
+        self.tile_dsap = MetricTile(metrics, "DSAP (Protocolo / I-G)", "-")
         self.tile_dsap.grid(row=1, column=0, padx=(0, 5), sticky="ew")
-        self.tile_ssap = MetricTile(metrics, "SSAP (Protocolo / C-R)", "—")
+        self.tile_ssap = MetricTile(metrics, "SSAP (Protocolo / C-R)", "-")
         self.tile_ssap.grid(row=1, column=1, padx=5, sticky="ew")
-        self.tile_ctrl = MetricTile(metrics, "Control (I / S / U)", "—", COLORS["primary"])
+        self.tile_ctrl = MetricTile(metrics, "Control (I / S / U)", "-", COLORS["primary"])
         self.tile_ctrl.grid(row=1, column=2, padx=(5, 0), sticky="ew")
 
         # --- Reporte completo ---
@@ -245,8 +245,8 @@ class LlcView(ctk.CTkFrame):
             self.tile_ctrl.set_value(res.frame_type, COLORS["warning"])
         else:
             self.tile_len.set_value(f"{res.len_or_type} bytes (0x{res.len_or_type:04X})")
-            self.tile_dsap.set_value(f"0x{res.dsap_byte:02X} • {res.dsap_protocol[:22]} | {res.dsap_ig}")
-            self.tile_ssap.set_value(f"0x{res.ssap_byte:02X} • {res.ssap_protocol[:22]} | {res.ssap_cr}")
+            self.tile_dsap.set_value(f"0x{res.dsap_byte:02X} | {res.dsap_protocol[:22]} | {res.dsap_ig}")
+            self.tile_ssap.set_value(f"0x{res.ssap_byte:02X} | {res.ssap_protocol[:22]} | {res.ssap_cr}")
             self.tile_ctrl.set_value(res.control_summary[:44], COLORS["primary"])
 
         self.out_box.configure(state="normal")

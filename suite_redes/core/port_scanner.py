@@ -415,22 +415,21 @@ def format_port_scan_txt(
     only_open: bool = False,
     hide_closed: bool = False,
 ) -> str:
-    """Genera un reporte legible en texto plano del escaneo de puertos."""
+    """Genera el reporte de puertos en texto simple."""
     filtered = filter_scan_entries(entries, only_open=only_open, hide_closed=hide_closed)
     open_cnt = sum(1 for e in entries if e.state == "Abierto")
     uncertain_cnt = sum(1 for e in entries if e.state == "Abierto|Filtrado")
     lines = [
-        f"REPORTE SCANNER DE PUERTOS — {target_input} ({target_ip})",
-        "=" * 88,
-        f"Sondas realizadas: {len(entries)} | Abiertos: {open_cnt} | Abierto|Filtrado (UDP): {uncertain_cnt}",
+        f"Scanner de Puertos - {target_input} ({target_ip})",
+        f"Sondas: {len(entries)} | Abiertos: {open_cnt} | Abierto|Filtrado (UDP): {uncertain_cnt}",
+        "",
         f"{'Puerto':<8} {'Proto':<6} {'Estado':<18} {'Servicio':<16} {'Latencia':<11} {'Banner / Respuesta'}",
-        "-" * 88,
     ]
     for e in filtered:
         lines.append(
             f"{e.port:<8} {e.protocol:<6} {e.state:<18} {e.service:<16} {e.latency_ms:>6.1f} ms   {e.banner}"
         )
-    return "\n".join(lines)
+    return "\n".join(lines) + "\n"
 
 
 def format_port_scan_csv(

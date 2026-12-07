@@ -1,4 +1,4 @@
-"""Punto de entrada de la Suite de Redes (Hub principal con mini apps internas)."""
+"""Archivo principal de Suite de Redes."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from ui.tracert_view import TracertView
 
 
 class SuiteRedesApp(ctk.CTk):
-    """Ventana principal de la aplicación con navegación Hub <-> Mini Apps."""
+    """Ventana principal de la aplicacion."""
 
     def __init__(self) -> None:
         super().__init__()

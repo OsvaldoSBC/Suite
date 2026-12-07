@@ -171,9 +171,9 @@ class TracertView(ctk.CTkFrame):
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
 
-        self.tile_dst = MetricTile(metrics, "IP Destino", "—")
+        self.tile_dst = MetricTile(metrics, "IP Destino", "-")
         self.tile_dst.grid(row=0, column=0, padx=(0, 5), sticky="ew")
-        self.tile_hop = MetricTile(metrics, "Salto Actual (TTL)", "—")
+        self.tile_hop = MetricTile(metrics, "Salto Actual (TTL)", "-")
         self.tile_hop.grid(row=0, column=1, padx=5, sticky="ew")
         self.tile_total = MetricTile(metrics, "Saltos Descubiertos", "0", COLORS["primary"])
         self.tile_total.grid(row=0, column=2, padx=5, sticky="ew")
@@ -320,9 +320,9 @@ class TracertView(ctk.CTkFrame):
         row = ctk.CTkFrame(self.hops_scroll, fg_color=bg, corner_radius=6, cursor="hand2")
         row.pack(fill="x", padx=4, pady=2)
 
-        p = [format_probe_ms(hop.rtts_ms[i]) if i < len(hop.rtts_ms) else "—" for i in range(3)]
+        p = [format_probe_ms(hop.rtts_ms[i]) if i < len(hop.rtts_ms) else "-" for i in range(3)]
         ip_txt = hop.responder_ip or "*  *  *"
-        detail_txt = f"{hop.hostname}  —  {hop.status_label}" if hop.hostname else hop.status_label
+        detail_txt = f"{hop.hostname} - {hop.status_label}" if hop.hostname else hop.status_label
 
         values = [
             (f"{hop.ttl:>2}", 48, FONTS["mono_bold"], fg),
@@ -343,25 +343,24 @@ class TracertView(ctk.CTkFrame):
 
     def _inspect_hop(self, hop: TracertHop) -> None:
         lines = [
-            f"INSPECCIÓN DEL SALTO {hop.ttl}  (TTL enviado = {hop.ttl})",
-            "-" * 74,
-            "1) Paquete ICMP Echo Request enviado:",
+            f"Salto {hop.ttl} (TTL={hop.ttl})",
+            "Paquete ICMP Echo Request enviado:",
             format_hex_dump(hop.sample_request) if hop.sample_request else "Sin datos",
         ]
         if hop.sample_reply:
             lines.extend(
                 [
                     "",
-                    f"2) Respuesta ICMP recibida desde {hop.responder_ip} ({hop.status_label}):",
+                    f"Respuesta ICMP desde {hop.responder_ip} ({hop.status_label}):",
                     format_hex_dump(hop.sample_reply),
                     "",
-                    "3) Campos byte a byte de la respuesta:",
+                    "Campos por byte de la respuesta:",
                 ]
             )
             for rng, name, val in describe_ipv4_icmp_fields(hop.sample_reply):
                 lines.append(f"Bytes {rng:<7} | {name:<28} | {val}")
         else:
-            lines.extend(["", f"2) Sin respuesta ICMP ({hop.status_label}) — el router no devolvió Time Exceeded."])
+            lines.extend(["", f"Sin respuesta ICMP ({hop.status_label})."])
         set_textbox_content(self.txt_proto, "\n".join(lines))
 
     def _finish_tracert(self, target_ip: str, hops: list[TracertHop], stopped: bool) -> None:

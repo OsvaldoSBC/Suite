@@ -1,4 +1,4 @@
-"""Mini app: Protocolo ARP con diseño plano, cálido y sobrio."""
+"""Vista de Protocolo ARP."""
 
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ class ArpView(ctk.CTkFrame):
             corner_radius=6,
         )
         self.ip_entry.grid(row=0, column=1, padx=6, pady=10, sticky="ew")
-        if iface and iface.gateway != "—":
+        if iface and iface.gateway not in ("", "-", "—"):
             self.ip_entry.insert(0, iface.gateway)
         elif iface:
             self.ip_entry.insert(0, iface.ip)
@@ -113,11 +113,11 @@ class ArpView(ctk.CTkFrame):
         metrics.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
 
-        self.tile_src = MetricTile(metrics, "IP Origen", iface.ip if iface else "—")
+        self.tile_src = MetricTile(metrics, "IP Origen", iface.ip if iface else "-")
         self.tile_src.grid(row=0, column=0, padx=(0, 5), sticky="ew")
-        self.tile_dst = MetricTile(metrics, "IP Destino", "—")
+        self.tile_dst = MetricTile(metrics, "IP Destino", "-")
         self.tile_dst.grid(row=0, column=1, padx=5, sticky="ew")
-        self.tile_mac = MetricTile(metrics, "MAC Resuelta", "—", COLORS["primary"])
+        self.tile_mac = MetricTile(metrics, "MAC Resuelta", "-", COLORS["primary"])
         self.tile_mac.grid(row=0, column=2, padx=5, sticky="ew")
         self.tile_ms = MetricTile(metrics, "Estado", "Listo")
         self.tile_ms.grid(row=0, column=3, padx=(5, 0), sticky="ew")
@@ -230,30 +230,28 @@ class ArpView(ctk.CTkFrame):
             self.tile_ms.set_value(f"{res.elapsed_ms:.1f} ms (Err {res.win32_error})", COLORS["danger"])
 
         sections = [
-            f"SOLICITUD ARP — de {res.src_ip} ({res.src_mac}) a {res.target_ip} [Broadcast FF:FF:FF:FF:FF:FF]",
-            "-" * 74,
+            f"Solicitud ARP - de {res.src_ip} ({res.src_mac}) a {res.target_ip} [Broadcast FF:FF:FF:FF:FF:FF]",
             format_hex_dump(res.request_frame),
             "",
         ]
         if res.reply_frame:
             sections.extend(
                 [
-                    f"RESPUESTA ARP — de {res.target_ip} ({res.target_mac}) a {res.src_ip} ({res.src_mac})",
-                    "-" * 74,
+                    f"Respuesta ARP - de {res.target_ip} ({res.target_mac}) a {res.src_ip} ({res.src_mac})",
                     format_hex_dump(res.reply_frame),
                     "",
-                    f"=> La MAC de {res.target_ip} es: {res.target_mac}",
+                    f"MAC de {res.target_ip}: {res.target_mac}",
                 ]
             )
         else:
             sections.append(res.error_message)
         self._set_text(self.txt_frames, "\n".join(sections))
 
-        field_lines = ["CAMPO POR BYTE — SOLICITUD ARP", "-" * 74]
+        field_lines = ["Campos por byte - Solicitud ARP"]
         for byte_rng, name, val in describe_arp_fields(res.request_frame):
             field_lines.append(f"Bytes {byte_rng:<7} | {name:<28} | {val}")
         if res.reply_frame:
-            field_lines.extend(["", "CAMPO POR BYTE — RESPUESTA ARP", "-" * 74])
+            field_lines.extend(["", "Campos por byte - Respuesta ARP"])
             for byte_rng, name, val in describe_arp_fields(res.reply_frame):
                 field_lines.append(f"Bytes {byte_rng:<7} | {name:<28} | {val}")
         self._set_text(self.txt_fields, "\n".join(field_lines))
@@ -297,9 +295,8 @@ class ArpView(ctk.CTkFrame):
         rows = get_arp_table()
         lines = [
             f"Caché ARP actual del equipo ({len(rows)} entradas)",
-            "-" * 68,
+            "",
             f"{'IP':<18} {'MAC':<20} {'Tipo':<14} {'Interfaz'}",
-            "-" * 68,
         ]
         for r in rows:
             lines.append(f"{r['ip']:<18} {r['mac']:<20} {r['tipo']:<14} {r['indice']}")

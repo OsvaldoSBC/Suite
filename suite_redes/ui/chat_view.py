@@ -241,11 +241,11 @@ class ChatView(ctk.CTkFrame):
 
         self.tile_status = MetricTile(metrics, "Estado Socket", "Detenido")
         self.tile_status.grid(row=0, column=0, padx=(0, 5), sticky="ew")
-        self.tile_port = MetricTile(metrics, "Puerto / Conexión", "—")
+        self.tile_port = MetricTile(metrics, "Puerto / Conexión", "-")
         self.tile_port.grid(row=0, column=1, padx=5, sticky="ew")
         self.tile_counts = MetricTile(metrics, "Enviados / Recibidos", "0 / 0", COLORS["primary"])
         self.tile_counts.grid(row=0, column=2, padx=5, sticky="ew")
-        self.tile_last = MetricTile(metrics, "Último Paquete", "—")
+        self.tile_last = MetricTile(metrics, "Último Paquete", "-")
         self.tile_last.grid(row=0, column=3, padx=(5, 0), sticky="ew")
 
         # --- Pestañas ---
@@ -315,10 +315,7 @@ class ChatView(ctk.CTkFrame):
         self.txt_pkt.grid(row=0, column=0, padx=8, pady=8, sticky="nsew")
 
         self._apply_mode_controls()
-        self._append_system(
-            "Modo UDP listo: pulsa 'Iniciar Escucha' para abrir tu puerto. "
-            "También puedes cambiar arriba a 'TCP Servidor' o 'TCP Cliente'."
-        )
+        self._append_system("Listo. Inicia escucha/servidor o abre '+ Nueva Ventana' para probar.")
         set_textbox_content(
             self.txt_pkt,
             "Envía o recibe un mensaje UDP o TCP para inspeccionar su encabezado IPv4 + Transporte + Payload.",
@@ -364,7 +361,7 @@ class ChatView(ctk.CTkFrame):
         """Abre otra ventana independiente de Chat preconfigurada para probar de inmediato."""
         idx = len(self._child_windows) + 2
         win = ctk.CTkToplevel(self)
-        win.title(f"Suite de Redes — Chat #{idx}")
+        win.title(f"Suite de Redes - Chat #{idx}")
         win.geometry("960x640")
         win.minsize(860, 560)
         win.configure(fg_color=COLORS["bg_app"])
@@ -434,7 +431,7 @@ class ChatView(ctk.CTkFrame):
         self._mode = new_mode
         self._apply_mode_controls()
         self.tile_status.set_value("Detenido")
-        self.tile_port.set_value("—")
+        self.tile_port.set_value("-")
 
     def _apply_mode_controls(self) -> None:
         if self._mode == "UDP":
@@ -489,7 +486,7 @@ class ChatView(ctk.CTkFrame):
                 if self._mode == "TCP Cliente":
                     self.action_btn.configure(text="Conectar TCP", fg_color=COLORS["primary"])
                     self.tile_status.set_value("Desconectado", COLORS["warning"])
-                    self.tile_port.set_value("—")
+                    self.tile_port.set_value("-")
             elif kind == "err":
                 self._append_system(f"Error socket: {payload}")
 
@@ -513,7 +510,7 @@ class ChatView(ctk.CTkFrame):
             self._stop_all_transports()
             self._apply_mode_controls()
             self.tile_status.set_value("Detenido")
-            self.tile_port.set_value("—")
+            self.tile_port.set_value("-")
             self._append_system(f"Sesión {self._mode} cerrada.")
             return
 
@@ -647,20 +644,18 @@ class ChatView(ctk.CTkFrame):
         self.chat_log.see("end")
 
     def _render_packet_inspection(self, msg: ChatMessage) -> None:
-        direction_lbl = "PAQUETE ENVIADO" if msg.direction == "OUT" else "PAQUETE RECIBIDO"
-        hdr_title = "IPv4 20 B + UDP 8 B + PAYLOAD" if msg.protocol == "UDP" else "IPv4 20 B + TCP 20 B + PAYLOAD"
+        direction_lbl = "Paquete enviado" if msg.direction == "OUT" else "Paquete recibido"
+        hdr_title = "IPv4 20 B + UDP 8 B + Payload" if msg.protocol == "UDP" else "IPv4 20 B + TCP 20 B + Payload"
         fields = (
             describe_udp_packet_fields(msg.ip_packet)
             if msg.protocol == "UDP"
             else describe_tcp_packet_fields(msg.ip_packet)
         )
         lines = [
-            f"[{msg.protocol}] {direction_lbl} — {msg.src_ip}:{msg.src_port} -> {msg.dst_ip}:{msg.dst_port}",
-            "-" * 74,
+            f"[{msg.protocol}] {direction_lbl}: {msg.src_ip}:{msg.src_port} -> {msg.dst_ip}:{msg.dst_port}",
             format_hex_dump(msg.ip_packet),
             "",
-            f"CAMPOS BYTE A BYTE ({hdr_title})",
-            "-" * 74,
+            f"Campos por byte ({hdr_title}):",
         ]
         for rng, name, val in fields:
             lines.append(f"Bytes {rng:<7} | {name:<28} | {val}")
@@ -671,7 +666,7 @@ class ChatView(ctk.CTkFrame):
         self._sent_count = 0
         self._recv_count = 0
         self.tile_counts.set_value("0 / 0", COLORS["primary"])
-        self.tile_last.set_value("—")
+        self.tile_last.set_value("-")
         set_textbox_content(self.chat_log, "")
         self._append_system("Historial limpiado.")
 

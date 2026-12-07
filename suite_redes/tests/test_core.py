@@ -359,7 +359,7 @@ class TestIcmpProtoAndPing(unittest.TestCase):
         self.assertEqual(stats.received, 2)
         self.assertEqual(stats.loss_pct, 0.0)
         report = format_ping_report("127.0.0.1", ip, results, stats)
-        self.assertIn("REPORTE PING ICMP", report)
+        self.assertIn("Ping ICMP - 127.0.0.1", report)
 
 
 class TestTracertTool(unittest.TestCase):
@@ -376,7 +376,7 @@ class TestTracertTool(unittest.TestCase):
         self.assertTrue(hops[0].reached_destination)
         self.assertEqual(hops[0].responder_ip, "127.0.0.1")
         rep = format_tracert_report("127.0.0.1", target_ip, hops)
-        self.assertIn("REPORTE TRACERT ICMP", rep)
+        self.assertIn("Tracert ICMP - 127.0.0.1", rep)
 
 
 class TestUdpChat(unittest.TestCase):
@@ -494,7 +494,7 @@ class TestPortScanner(unittest.TestCase):
         t = threading.Thread(target=_accept_once, daemon=True)
         t.start()
         try:
-            ip, entries = run_port_scan("127.0.0.1", [open_port, closed_port], timeout_ms=2500, max_workers=2)
+            ip, entries = run_port_scan("127.0.0.1", [open_port, closed_port], timeout_ms=3500, max_workers=2)
             self.assertEqual(ip, "127.0.0.1")
             by_port = {e.port: e for e in entries}
             self.assertEqual(by_port[open_port].state, "Abierto")

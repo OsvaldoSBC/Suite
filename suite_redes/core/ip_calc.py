@@ -134,11 +134,11 @@ class SubnetPlan:
 def _build_entry(index: int, net_int: int, prefix: int, host_bits: int) -> SubnetEntry:
     if prefix == 32:
         ip_s = int_to_ip(net_int)
-        return SubnetEntry(index, ip_s, 32, ip_s, ip_s, "—", net_int, 1)
+        return SubnetEntry(index, ip_s, 32, ip_s, ip_s, "-", net_int, 1)
     if prefix == 31:
         ip_0 = int_to_ip(net_int)
         ip_1 = int_to_ip(net_int + 1)
-        return SubnetEntry(index, ip_0, 31, ip_0, ip_1, "— (Punto a punto)", net_int, 2)
+        return SubnetEntry(index, ip_0, 31, ip_0, ip_1, "- (Punto a punto)", net_int, 2)
 
     bcast_int = net_int + ((1 << host_bits) - 1)
     host_cnt = (1 << host_bits) - 2
@@ -356,7 +356,7 @@ def calculate_subnets(
     """Calcula Subnetting, Red única o Supernetting (prefijo menor al de base)."""
     cls = classify_ip(ip_str, respect_class_private_rules=respect_class_private_rules)
     if not cls.subnettable:
-        raise ValueError(f"La dirección {cls.ip} ({cls.clase} — {cls.tipo_red}) no admite máscara de subred.")
+        raise ValueError(f"La dirección {cls.ip} ({cls.clase}, {cls.tipo_red}) no admite máscara de subred.")
 
     base_prefix = override_base_prefix if override_base_prefix is not None else cls.base_prefix
     if not (1 <= base_prefix <= 30):
@@ -496,9 +496,8 @@ def export_subnets_to_file(plan: SubnetPlan, filepath: str, max_write: int = 200
             f.write(f"Redes /{plan.base_prefix} agrupadas: {plan.subnet_count} | Hosts totales: {plan.hosts_per_subnet}\n")
         else:
             f.write(f"Subredes: {plan.subnet_count} | Hosts/subred: {plan.hosts_per_subnet}\n")
-        f.write("-" * 78 + "\n")
+        f.write("\n")
         f.write(f"{'#':<8} {'Red/Prefijo':<22} {'Primer Host':<18} {'Último Host':<18} {'Broadcast'}\n")
-        f.write("-" * 78 + "\n")
         for idx in range(1, total + 1):
             s = plan.get_subnet(idx)
             f.write(
@@ -526,8 +525,7 @@ def export_hosts_to_file(
     with open(filepath, "w", encoding="utf-8") as f:
         f.write(f"Hosts de {title_lbl}\n")
         f.write(f"Máscara: {prefix_to_mask_str(sub.prefix)} | Broadcast: {sub.broadcast_ip}\n")
-        f.write(f"Total hosts válidos: {sub.host_count}\n")
-        f.write("-" * 40 + "\n")
+        f.write(f"Total hosts válidos: {sub.host_count}\n\n")
         for idx, ip_str in plan.get_subnet_hosts(subnet_index, start=1, count=total, full_supernet=full_supernet):
             f.write(f"{idx}. {ip_str}\n")
     return total

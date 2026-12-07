@@ -130,15 +130,14 @@ def format_probe_ms(rtt: Optional[float]) -> str:
 
 
 def format_tracert_report(target_input: str, target_ip: str, hops: list[TracertHop]) -> str:
-    """Genera el reporte de ruta de Tracert listo para exportar a .txt."""
+    """Genera el reporte de ruta de Tracert en texto simple."""
     lines = [
-        f"REPORTE TRACERT ICMP — {target_input} ({target_ip})",
-        "=" * 84,
+        f"Tracert ICMP - {target_input} ({target_ip})",
+        "",
         f"{'Salto':<6} {'Sonda 1':<10} {'Sonda 2':<10} {'Sonda 3':<10} {'IP':<16} {'Host / Estado'}",
-        "-" * 84,
     ]
     for h in hops:
-        p = [format_probe_ms(h.rtts_ms[i]) if i < len(h.rtts_ms) else "—" for i in range(3)]
+        p = [format_probe_ms(h.rtts_ms[i]) if i < len(h.rtts_ms) else "-" for i in range(3)]
         ip_col = h.responder_ip or "*"
         host_col = f"{h.hostname} ({h.status_label})" if h.hostname else h.status_label
         lines.append(f"{h.ttl:<6} {p[0]:<10} {p[1]:<10} {p[2]:<10} {ip_col:<16} {host_col}")
@@ -148,8 +147,7 @@ def format_tracert_report(target_input: str, target_ip: str, hops: list[TracertH
         lines.extend(
             [
                 "",
-                f"INSPECCIÓN DEL SALTO {last_with_rep.ttl} (TTL={last_with_rep.ttl})",
-                "-" * 84,
+                f"Inspeccion del salto {last_with_rep.ttl} (TTL={last_with_rep.ttl})",
                 "Sonda ICMP enviada:",
                 format_hex_dump(last_with_rep.sample_request),
                 "",
@@ -161,4 +159,4 @@ def format_tracert_report(target_input: str, target_ip: str, hops: list[TracertH
         )
         for rng, name, val in describe_ipv4_icmp_fields(last_with_rep.sample_reply):
             lines.append(f"Bytes {rng:<7} | {name:<28} | {val}")
-    return "\n".join(lines)
+    return "\n".join(lines) + "\n"

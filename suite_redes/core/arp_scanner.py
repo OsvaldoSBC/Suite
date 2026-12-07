@@ -1,4 +1,4 @@
-"""Lógica del Scanner ARP concurrente y resistente para Windows (basado en SendARP)."""
+"""Scanner ARP concurrente para Windows usando SendARP."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def build_scan_targets(
     start_host: int = 1,
     end_host: int = 254,
 ) -> list[str]:
-    """Genera las IPs del segmento /24 (o rango dado en último octeto) como en clase."""
+    """Genera las IPs del segmento /24 o rango en el ultimo octeto."""
     addr = ipaddress.IPv4Address(base_ip.strip())
     octets = str(addr).split(".")
     prefix_3 = ".".join(octets[:3])
@@ -235,18 +235,17 @@ def run_arp_scan(
 
 
 def format_scan_report_txt(results: list[ArpHostEntry], interface_label: str) -> str:
-    """Genera reporte en texto plano compatible con la práctica de clase."""
+    """Genera el reporte de escaneo ARP en texto simple."""
     lines = [
         f"Scanner ARP - Interfaz: {interface_label}",
         f"Fecha: {time.strftime('%Y-%m-%d %H:%M:%S')}",
         f"Hosts encontrados: {len(results)}",
-        "-" * 82,
+        "",
         f"{'IP':<18} {'MAC':<20} {'Tiempo (ms)':<12} {'Nombre':<18} {'Nota'}",
-        "-" * 82,
     ]
     for r in results:
         lines.append(
-            f"{r.ip:<18} {r.mac:<20} {r.elapsed_ms:<12.2f} {(r.hostname or '—'):<18} {r.note}"
+            f"{r.ip:<18} {r.mac:<20} {r.elapsed_ms:<12.2f} {(r.hostname or '-'):<18} {r.note}"
         )
     return "\n".join(lines) + "\n"
 

@@ -131,7 +131,7 @@ class NetworkInterface:
     @property
     def label(self) -> str:
         short = self.description[:42]
-        return f"{short} — {self.ip}/{self.prefix}"
+        return f"{short} ({self.ip}/{self.prefix})"
 
 
 def format_mac(raw: bytes) -> str:
@@ -217,7 +217,7 @@ def list_active_interfaces() -> list[NetworkInterface]:
                     description=info.Description.decode("utf-8", errors="ignore").strip(),
                     ip=ip_str,
                     mask=mask_str,
-                    gateway=gw_str if gw_str and gw_str != "0.0.0.0" else "—",
+                    gateway=gw_str if gw_str and gw_str != "0.0.0.0" else "-",
                     mac=format_mac(mac_raw),
                     if_type=int(info.Type),
                 )
@@ -225,7 +225,7 @@ def list_active_interfaces() -> list[NetworkInterface]:
         ptr = info.Next
 
     # Prioriza interfaces que tienen puerta de enlace configurada (redes activas).
-    interfaces.sort(key=lambda i: (i.gateway == "—", i.if_type not in (MIB_IF_TYPE_ETHERNET, IF_TYPE_IEEE80211), i.index))
+    interfaces.sort(key=lambda i: (i.gateway == "-", i.if_type not in (MIB_IF_TYPE_ETHERNET, IF_TYPE_IEEE80211), i.index))
     return interfaces
 
 

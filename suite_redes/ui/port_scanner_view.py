@@ -291,7 +291,7 @@ class PortScannerView(ctk.CTkFrame):
         metrics.grid(row=3, column=0, sticky="ew", pady=(0, 10))
         metrics.grid_columnconfigure((0, 1, 2, 3), weight=1)
 
-        self.tile_ip = MetricTile(metrics, "IP Objetivo", "—")
+        self.tile_ip = MetricTile(metrics, "IP Objetivo", "-")
         self.tile_ip.grid(row=0, column=0, padx=(0, 5), sticky="ew")
         self.tile_prog = MetricTile(metrics, "Progreso", "0 / 0")
         self.tile_prog.grid(row=0, column=1, padx=5, sticky="ew")
@@ -425,8 +425,6 @@ class PortScannerView(ctk.CTkFrame):
         self.txt_results.delete("1.0", "end")
         header = (
             f"{'PUERTO':<8} {'PROTO':<6} {'ESTADO':<18} {'SERVICIO':<16} {'LATENCIA':<11} {'BANNER / RESPUESTA'}\n"
-            + ("-" * 90)
-            + "\n"
         )
         self.txt_results.insert("end", header, "hdr")
         self.txt_results.configure(state="disabled")
@@ -505,8 +503,6 @@ class PortScannerView(ctk.CTkFrame):
         self.txt_results.delete("1.0", "end")
         header = (
             f"{'PUERTO':<8} {'PROTO':<6} {'ESTADO':<18} {'SERVICIO':<16} {'LATENCIA':<11} {'BANNER / RESPUESTA'}\n"
-            + ("-" * 90)
-            + "\n"
         )
         self.txt_results.insert("end", header, "hdr")
 
@@ -529,10 +525,9 @@ class PortScannerView(ctk.CTkFrame):
     def _on_show_local_ports(self) -> None:
         rows = get_local_listening_ports()
         lines = [
-            f"PUERTOS LOCALES EN ESCUCHA EN ESTA PC ({len(rows)} sockets TCP LISTEN / UDP activos)",
-            "=" * 84,
+            f"Puertos locales en escucha ({len(rows)} sockets TCP LISTEN / UDP)",
+            "",
             f"{'PROTO':<7} {'IP LOCAL':<18} {'PUERTO':<9} {'ESTADO':<10} {'SERVICIO'}",
-            "-" * 84,
         ]
         for r in rows:
             proto = str(r["protocol"])
@@ -557,14 +552,12 @@ class PortScannerView(ctk.CTkFrame):
             pkt = build_tcp_syn_packet(src_ip=src_ip, dst_ip=dst_ip, src_port=54321, dst_port=dport)
             lines.extend(
                 [
-                    "ESCANEO TCP CONNECT (3-WAY HANDSHAKE)",
-                    "-" * 74,
-                    "  • Abierto  : SYN -> SYN-ACK -> ACK",
-                    "  • Cerrado  : SYN -> RST-ACK (ECONNREFUSED / WinError 10061)",
-                    "  • Filtrado : SYN -> Sin respuesta (Timeout)",
+                    "Escaneo TCP Connect (3-way handshake)",
+                    "  Abierto: SYN -> SYN-ACK -> ACK",
+                    "  Cerrado: SYN -> RST-ACK (WinError 10061)",
+                    "  Filtrado: SYN -> Sin respuesta (Timeout)",
                     "",
-                    f"PAQUETE TCP SYN (IPv4 20 B + TCP 20 B) HACIA PUERTO {dport}",
-                    "-" * 74,
+                    f"Paquete TCP SYN (IPv4 20 B + TCP 20 B) hacia puerto {dport}",
                     format_hex_dump(pkt),
                     "",
                 ]
@@ -578,14 +571,12 @@ class PortScannerView(ctk.CTkFrame):
             udp_pkt = build_ipv4_udp_packet(src_ip=src_ip, src_port=54321, dst_ip=dst_ip, dst_port=dport, payload=b"\x00")
             lines.extend(
                 [
-                    "ESCANEO UDP (SONDEO SIN CONEXIÓN)",
-                    "-" * 74,
-                    "  • Abierto          : El servicio responde datos UDP",
-                    "  • Cerrado          : ICMP Type 3 Code 3 Port Unreachable (WinError 10054)",
-                    "  • Abierto|Filtrado : Sin respuesta (servidor silencioso como Chat UDP o firewall)",
+                    "Escaneo UDP (sondeo sin conexion)",
+                    "  Abierto: El servicio responde datos UDP",
+                    "  Cerrado: ICMP Port Unreachable (WinError 10054)",
+                    "  Abierto|Filtrado: Sin respuesta (servidor silencioso o firewall)",
                     "",
-                    f"DATAGRAMA UDP SONDA (IPv4 20 B + UDP 8 B + 1 B) HACIA PUERTO {dport}",
-                    "-" * 74,
+                    f"Datagrama UDP sonda (IPv4 20 B + UDP 8 B + 1 B) hacia puerto {dport}",
                     format_hex_dump(udp_pkt),
                     "",
                 ]
