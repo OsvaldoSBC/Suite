@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suite de Redes | Herramientas IP, LLC, ARP, ICMP y TCP/UDP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#contenido-principal" class="skip-link visually-hidden">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <div class="header-card">
+        <div class="header-title-group">
+          <h1>Suite de Redes</h1>
+          <p class="header-subtitle">
+            Herramientas de redes en Python para Windows (capas 2, 3 y 4) y modulos interactivos de Calculadora IP y Analizador LLC en linea.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="open-qr-btn" class="btn btn-primary" command="show-modal" commandfor="qr-dialog">
+            Ver codigo QR
+          </button>
+          <a href="https://github.com/OsvaldoSBC/Suite" class="btn btn-secondary" target="_blank" rel="noopener">
+            Repositorio en GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido-principal" class="main-content" tabindex="-1">
+    <div class="shell tabs-wrap">
+      <div id="main-tablist" class="tablist" role="tablist" aria-label="Secciones de Suite de Redes">
+        <button type="button" id="tab-ip" role="tab" aria-selected="true" tabindex="0">Calculadora IP (En vivo)</button>
+        <button type="button" id="tab-llc" role="tab" aria-selected="false" tabindex="-1">Analizador LLC (En vivo)</button>
+        <button type="button" id="tab-escritorio" role="tab" aria-selected="false" tabindex="-1">Modulos de escritorio (6)</button>
+        <button type="button" id="tab-capturas" role="tab" aria-selected="false" tabindex="-1">Capturas y pruebas (26 / 71)</button>
+      </div>
+
+      <!-- PANEL 1: CALCULADORA IP -->
+      <div id="panel-ip" role="tabpanel" aria-labelledby="tab-ip" tabindex="0">
+        <div class="panel-inner">
+          <div class="panel-head">
+            <h2>Calculadora de Direccionamiento IPv4</h2>
+            <span id="ip-mode-badge" class="badge">Modo clasico: 2^n - 2</span>
+          </div>
+
+          <form id="ip-form" class="form-card" novalidate aria-labelledby="tab-ip">
+            <div class="form-grid">
+              <div class="field">
+                <label for="ip-input">Dir IP (o IP/prefijo)</label>
+                <input
+                  type="text"
+                  id="ip-input"
+                  name="ip"
+                  class="control"
+                  value="190.0.0.0"
+                  required
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="ip-preview"
+                >
+                <span class="field-hint">Ejemplo: 190.0.0.0, 192.168.5.0 o 172.17.0.0/16</span>
+              </div>
+
+              <fieldset class="fieldset">
+                <legend>Calcular por</legend>
+                <div class="radio-row">
+                  <label class="choice-inline">
+                    <input type="radio" name="calcMode" value="hosts" checked>
+                    <span>Hosts</span>
+                  </label>
+                  <label class="choice-inline">
+                    <input type="radio" name="calcMode" value="subnets">
+                    <span>Subredes</span>
+                  </label>
+                  <label class="choice-inline">
+                    <input type="radio" name="calcMode" value="prefix">
+                    <span>Prefijo (/)</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="field">
+                <label id="ip-val-label" for="ip-val-input">Cantidad de hosts requeridos</label>
+                <input
+                  type="text"
+                  id="ip-val-input"
+                  name="calcValue"
+                  class="control"
+                  value="100"
+                  inputmode="numeric"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="ip-base-input">Base / (opcional)</label>
+                <input
+                  type="text"
+                  id="ip-base-input"
+                  name="baseOverride"
+                  class="control"
+                  placeholder="auto"
+                  inputmode="numeric"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                >
+                <span class="field-hint">Dejalo vacio para deteccion automatica</span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <label class="choice-inline">
+                <input type="checkbox" id="ip-classic-chk" checked>
+                <span>Regla clasica (2^n - 2 y 192.168 /16)</span>
+              </label>
+              <button type="submit" class="btn btn-primary">Calcular</button>
+              <button type="button" id="ip-export-btn" class="btn btn-secondary">Descargar .txt</button>
+            </div>
+
+            <div class="preset-row">
+              <span class="preset-label">Casos rapidos:</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-ip-preset="190.0.0.0|hosts|100|1|">190.0.0.0 (100 hosts)</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ip-preset="192.168.5.0|subnets|10|1|8">192.168.5.0 (Base /8)</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ip-preset="192.167.1.0|prefix|20|1|">192.167.1.0 (/20 Supernetting)</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ip-preset="192.167.1.0|prefix|31|0|">192.167.1.0 (/31 Punto a punto)</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ip-preset="224.0.0.1|prefix|28|1|">224.0.0.1 (Error Multicast)</button>
+            </div>
+
+            <div id="ip-preview" class="live-strip" aria-live="polite"></div>
+          </form>
+
+          <div id="ip-error-box" class="alert-box" role="alert" hidden></div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Clase / Tipo de red</span>
+              <span id="m-ip-clase" class="metric-value">-</span>
+            </div>
+            <div class="metric-card">
+              <span id="m-ip-sub-lbl" class="metric-label">Subredes</span>
+              <span id="m-ip-sub-val" class="metric-value metric-accent">-</span>
+            </div>
+            <div class="metric-card">
+              <span id="m-ip-host-lbl" class="metric-label">Hosts / Subred</span>
+              <span id="m-ip-host-val" class="metric-value metric-accent">-</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Mascara / Prefijo</span>
+              <span id="m-ip-mask" class="metric-value">-</span>
+            </div>
+          </div>
+
+          <div id="ip-binary-line" class="live-strip">Mascara binaria: -</div>
+
+          <div class="split-panels" style="margin-block-start: 1rem;">
+            <section class="subcard" aria-labelledby="sub-list-title">
+              <div class="subcard-head">
+                <h3 id="sub-list-title">Lista de Subredes</h3>
+                <div class="goto-box">
+                  <label for="ip-goto-input" class="visually-hidden">Ir a numero de subred</label>
+                  <input type="text" id="ip-goto-input" class="control" placeholder="# Subred" inputmode="numeric">
+                  <button type="button" id="ip-goto-btn" class="btn btn-secondary btn-sm">Ir</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <caption>Haz clic en una fila para ver sus direcciones de host</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">#</th>
+                      <th scope="col">Red / Prefijo</th>
+                      <th scope="col">Broadcast</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ip-subnets-body"></tbody>
+                </table>
+              </div>
+              <div class="pager">
+                <button type="button" id="sub-prev-btn" class="btn btn-secondary btn-sm">Ant.</button>
+                <span id="sub-page-lbl">Pagina 1</span>
+                <button type="button" id="sub-next-btn" class="btn btn-secondary btn-sm">Sig.</button>
+              </div>
+            </section>
+
+            <section class="subcard" aria-labelledby="host-list-title">
+              <div class="subcard-head">
+                <h3 id="host-list-title">Lista de Hosts</h3>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <caption>Hosts utilizables de la subred o superred seleccionada</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col"># Host</th>
+                      <th scope="col">Direccion IP</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ip-hosts-body"></tbody>
+                </table>
+              </div>
+              <div class="pager">
+                <button type="button" id="host-prev-btn" class="btn btn-secondary btn-sm">Ant.</button>
+                <span id="host-page-lbl">-</span>
+                <button type="button" id="host-next-btn" class="btn btn-secondary btn-sm">Sig.</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: ANALIZADOR LLC -->
+      <div id="panel-llc" role="tabpanel" aria-labelledby="tab-llc" hidden="until-found">
+        <div class="panel-inner">
+          <div class="panel-head">
+            <h2>Analizador de Tramas LLC (IEEE 802.2 / 802.3)</h2>
+            <span class="badge">DSAP / SSAP / Control I, S y U</span>
+          </div>
+
+          <form id="llc-form" class="form-card" novalidate aria-labelledby="tab-llc">
+            <div class="form-grid">
+              <div class="field">
+                <label for="llc-sample-select">Cargar trama de ejemplo</label>
+                <select id="llc-sample-select" class="control"></select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-block-start: 0.75rem;">
+              <label for="llc-hex-input">Trama en hexadecimal (espacios, saltos de linea, ':' o '0x')</label>
+              <textarea
+                id="llc-hex-input"
+                name="hexFrame"
+                class="control"
+                required
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Analizar Trama</button>
+              <button type="button" id="llc-clear-btn" class="btn btn-secondary">Limpiar</button>
+              <button type="button" id="llc-export-btn" class="btn btn-secondary">Descargar .txt</button>
+            </div>
+          </form>
+
+          <div id="llc-error-box" class="alert-box" role="alert" hidden></div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">MAC Destino (DD)</span>
+              <span id="m-llc-dd" class="metric-value">-</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">MAC Fuente (DF)</span>
+              <span id="m-llc-df" class="metric-value">-</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Longitud / EtherType</span>
+              <span id="m-llc-len" class="metric-value">-</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">DSAP (Protocolo / I-G)</span>
+              <span id="m-llc-dsap" class="metric-value">-</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">SSAP (Protocolo / C-R)</span>
+              <span id="m-llc-ssap" class="metric-value">-</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Control (I / S / U)</span>
+              <span id="m-llc-ctrl" class="metric-value metric-accent">-</span>
+            </div>
+          </div>
+
+          <div class="split-panels">
+            <section class="subcard" aria-labelledby="llc-bits-title">
+              <div class="subcard-head">
+                <h3 id="llc-bits-title">Desglose campo por bit</h3>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <caption>Campos decodificados de encabezado MAC, LLC y Control</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Campo</th>
+                      <th scope="col">Hex</th>
+                      <th scope="col">Binario</th>
+                      <th scope="col">Significado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="llc-bits-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="subcard" aria-labelledby="llc-raw-title">
+              <div class="subcard-head">
+                <h3 id="llc-raw-title">Reporte de analisis</h3>
+              </div>
+              <pre id="llc-report-pre" class="code-report" role="region" aria-labelledby="llc-raw-title" tabindex="0"><code></code></pre>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: MODULOS DE ESCRITORIO -->
+      <div id="panel-escritorio" role="tabpanel" aria-labelledby="tab-escritorio" hidden="until-found">
+        <div class="panel-inner">
+          <div class="panel-head">
+            <h2>Herramientas de Red Real (Version de Escritorio Windows)</h2>
+            <span class="badge badge-warn">Requiere Python en Windows</span>
+          </div>
+
+          <div class="notice-banner">
+            Por seguridad del navegador web, un sitio en GitHub Pages no puede acceder a la DLL nativa de Windows (<code>iphlpapi.dll</code>) ni enviar tramas ARP/ICMP o abrir sockets TCP/UDP locales. Estos 6 modulos corren completos desde <code>suite_redes\EJECUTAR.bat</code> en Windows 10/11 (sin Npcap ni permisos de administrador).
+          </div>
+
+          <div id="desktop-cards" class="cards-grid"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: CAPTURAS Y PRUEBAS -->
+      <div id="panel-capturas" role="tabpanel" aria-labelledby="tab-capturas" hidden="until-found">
+        <div class="panel-inner">
+          <div class="panel-head">
+            <h2>Catalogo de Capturas (26) y Pruebas Verificadas (71)</h2>
+            <span class="badge badge-ok">71 / 71 pruebas OK</span>
+          </div>
+
+          <div class="subcard" style="margin-block-end: 1rem;">
+            <div class="subcard-head">
+              <h3>Resumen por modulo</h3>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <caption>Bateria de verificacion ejecutada sobre Windows con Python 3.13</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Modulo</th>
+                    <th scope="col">Casos probados</th>
+                    <th scope="col">Que cubre</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>1. Calculadora IP</td><td>33 / 33 OK</td><td>Subnetting clasico, privadas /16 y /12, prefijos forzados (/8, /12, /19, /25), supernetting, /31, /32 y bloqueos de errores</td></tr>
+                  <tr><td>2. Analizador LLC</td><td>9 / 9 OK</td><td>Tramas I, S (RR/SREJ), U (SABME/UA/FRMR), Ethernet II (> 1500), lotes y tramas truncadas</td></tr>
+                  <tr><td>3. Protocolo ARP</td><td>5 / 5 OK</td><td>Trama de 60 B, 5 filtros de recepcion, fallo individual por filtro, trama corta y resolucion real</td></tr>
+                  <tr><td>4. Scanner ARP</td><td>6 / 6 OK</td><td>Subred local, cruce de octetos, acotacion /16, CIDR /31 y /32, avisos APIPA/fuera de subred y rango invertido</td></tr>
+                  <tr><td>5. Ping ICMP</td><td>6 / 6 OK</td><td>Sondas reales, checksum RFC 1071 con payload impar, 5 filtros ICMP, estimacion SO por TTL y host vacio</td></tr>
+                  <tr><td>6. Tracert ICMP</td><td>3 / 3 OK</td><td>Saltos TTL incrementales, mensajes Type 11 y Type 3 de 36 B y cancelacion sin hilos pendientes</td></tr>
+                  <tr><td>7. Chat UDP / TCP</td><td>5 / 5 OK</td><td>Broadcast LAN, UTF-8 en UDP, servidor TCP multicliente, inspeccion IPv4+UDP y puerto invalido</td></tr>
+                  <tr><td>8. Scanner de Puertos</td><td>4 / 4 OK</td><td>Parser mixto, modo AMBOS (TCP + UDP), tabla netstat de Windows y rangos invertidos</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filtrar capturas por categoria">
+            <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="all" aria-pressed="true">Todas (26)</button>
+            <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="ip-llc" aria-pressed="false">Calculadora IP y LLC</button>
+            <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="arp" aria-pressed="false">ARP y Scanner</button>
+            <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="icmp-chat" aria-pressed="false">Chat, Ping y Tracert</button>
+            <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="ports" aria-pressed="false">Scanner de Puertos</button>
+            <button type="button" class="btn btn-secondary btn-sm filter-btn" data-filter="rare" aria-pressed="false">5 Casos raros</button>
+          </div>
+
+          <div id="gallery-grid" class="gallery-grid"></div>
+
+          <div class="share-panel">
+            <div class="qr-frame">
+              <img src="assets/qr-sitio.svg" alt="Codigo QR para abrir https://osvaldosbc.github.io/Suite/" width="160" height="160" loading="lazy">
+            </div>
+            <div style="flex: 1 1 240px; min-inline-size: 0;">
+              <h3 style="margin: 0 0 0.35rem;">Acceso directo por codigo QR</h3>
+              <p style="margin: 0 0 0.65rem; color: var(--text-dim); font-size: 0.92rem;">
+                Escanea este codigo para abrir <code>https://osvaldosbc.github.io/Suite/</code> o descargalo en PNG para pegarlo en reportes o presentaciones.
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <a href="assets/qr-sitio.png" download="QR-Suite-de-Redes.png" class="btn btn-primary btn-sm">Descargar QR (.png)</a>
+                <a href="assets/qr-sitio.svg" download="QR-Suite-de-Redes.svg" class="btn btn-secondary btn-sm">Descargar QR (.svg)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>Suite de Redes (Python 3.10+ / Tkinter + Web estatica en GitHub Pages)</span>
+      <span>Repositorio: <a href="https://github.com/OsvaldoSBC/Suite" target="_blank" rel="noopener">github.com/OsvaldoSBC/Suite</a></span>
+    </div>
+  </footer>
+
+  <!-- Dialogo modal nativo para codigo QR -->
+  <dialog id="qr-dialog" closedby="any" aria-labelledby="qr-dialog-title">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h1 id="qr-dialog-title">Codigo QR de Suite de Redes</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn btn-secondary btn-sm">Cerrar</button>
+        </form>
+      </div>
+      <img
+        src="assets/qr-sitio.svg"
+        alt="Codigo QR que apunta a https://osvaldosbc.github.io/Suite/"
+        class="dialog-qr-img"
+        width="360"
+        height="360"
+      >
+      <p class="dialog-caption" style="text-align: center;">
+        URL del sitio: <code>https://osvaldosbc.github.io/Suite/</code>
+      </p>
+      <div class="dialog-actions">
+        <button type="button" id="copy-url-btn" class="btn btn-secondary btn-sm" autofocus>Copiar enlace</button>
+        <span id="copy-url-status" class="field-hint" role="status" aria-live="polite"></span>
+        <a href="assets/qr-sitio.png" download="QR-Suite-de-Redes.png" class="btn btn-primary btn-sm">Descargar PNG</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialogo modal nativo para ampliar capturas -->
+  <dialog id="img-dialog" closedby="any" aria-labelledby="img-dialog-title">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h1 id="img-dialog-title">Captura</h1>
+        <form method="dialog">
+          <button type="submit" value="close" class="btn btn-secondary btn-sm" autofocus>Cerrar</button>
+        </form>
+      </div>
+      <img id="img-dialog-pic" src="" alt="" class="dialog-shot-img" width="1056" height="729">
+      <p id="img-dialog-desc" class="dialog-caption"></p>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
