@@ -126,10 +126,47 @@ summary {
   border-radius: var(--radius-lg);
   padding: 1.35rem 1.5rem;
   display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.header-top {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem 1.5rem;
+}
+
+.academic-strip {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-inset-soft);
+  border: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.65rem 1.2rem;
+}
+
+.academic-item {
+  min-inline-size: 0;
+}
+
+.academic-item dt {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-block-end: 0.1rem;
+}
+
+.academic-item dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .header-title-group {
